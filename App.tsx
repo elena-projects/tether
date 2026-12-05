@@ -19,6 +19,7 @@ import WallPanel from './components/WallPanel';
 import FeedbackWidget from './components/FeedbackWidget';
 import EmotionSpaces from './components/EmotionSpaces';
 import PassKindnessForward from './components/PassKindnessForward';
+import InstallPrompt from './components/InstallPrompt';
 import { Send, Heart, ShieldAlert, Loader2, BookOpen, Users, MessagesSquare, Volume2, VolumeX, Radio, Globe, ArrowLeft, ArrowRight, Sun, Moon, LogOut, LifeBuoy, HandHeart } from 'lucide-react';
 
 const INITIAL_STATE: TetherState = {
@@ -92,7 +93,10 @@ export default function App() {
     return 'night';
   };
   const [mode, setMode] = useState<'day' | 'night'>(getInitialMode);
-  useEffect(() => { document.documentElement.dataset.theme = mode; }, [mode]);
+  useEffect(() => {
+    document.documentElement.dataset.theme = mode;
+    document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.setAttribute('content', mode === 'day' ? '#f5f2eb' : '#3d352f');
+  }, [mode]);
   const toggleMode = () => {
     const m = mode === 'day' ? 'night' : 'day';
     setMode(m);
@@ -750,6 +754,7 @@ export default function App() {
           onOpenWall={() => setShowWall(true)}
         />
       )}
+      <InstallPrompt zh={zh} canShow={!showLanding && phase === 'main' && !showSafety && !showWall && !showKit && !showKindness && !showHistory} />
     </>
   );
 }

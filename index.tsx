@@ -13,3 +13,11 @@ root.render(
     <App />
   </React.StrictMode>
 );
+
+if (window.location.protocol === 'https:' && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {
+      // Offline support is optional; the online app should remain fully usable.
+    });
+  });
+}

@@ -582,6 +582,16 @@ input, textarea { scroll-margin-block: 1.5rem; }
   right: max(1rem, var(--safe-right));
   min-height: 44px;
 }
+.install-prompt { position: fixed; z-index: 59; left: max(1rem, var(--safe-left)); bottom: calc(1rem + var(--safe-bottom)); width: min(25rem, calc(100vw - 2rem - var(--safe-left) - var(--safe-right))); display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .8rem; padding: 1rem 2.75rem 1rem 1rem; border: 1px solid rgb(var(--tint) / .18); border-radius: 8px; background: color-mix(in srgb, var(--bg-base) 94%, rgb(var(--tint)) 6%); color: rgb(var(--tint)); box-shadow: 0 16px 45px rgb(20 15 12 / .28); }
+.install-prompt-icon { width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: rgb(var(--tint) / .08); color: var(--rose); }
+.install-prompt-copy strong { display: block; padding-right: .25rem; font-family: Georgia, serif; font-size: .92rem; }
+.install-prompt-copy > p { margin-top: .35rem; font-size: .68rem; line-height: 1.6; opacity: .65; }
+.install-prompt-copy .install-prompt-help { display: flex; align-items: flex-start; gap: .4rem; padding: .55rem; border-left: 2px solid var(--rose); background: rgb(var(--tint) / .035); opacity: .82; }
+.install-prompt-help svg { flex-shrink: 0; margin-top: .1rem; }
+.install-prompt-copy > div { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
+.install-prompt-copy button { min-height: 40px; padding: .5rem .7rem; border-radius: 5px; font-size: .68rem; font-weight: 700; }
+.install-prompt-primary { border: 1px solid var(--rose); background: var(--rose); color: #fffaf5; }
+.install-prompt-close { position: absolute; top: .45rem; right: .45rem; width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; opacity: .55; }
 
 /* Tablets keep a dedicated tool row until the full navigation fits. */
 @media (max-width: 1099px) {
@@ -596,6 +606,7 @@ input, textarea { scroll-margin-block: 1.5rem; }
 }
 @media (max-width: 639px) {
   .app-header.app-header h1 { font-size: 1rem; letter-spacing: 0; }
+  .install-prompt { right: max(1rem, var(--safe-right)); left: max(1rem, var(--safe-left)); bottom: calc(4.9rem + var(--safe-bottom)); width: auto; }
   .app-header.app-header > :first-child { gap: .5rem; }
   .app-header.app-header > :nth-child(2) { gap: 0; justify-content: space-evenly; }
   .app-header.app-header > :nth-child(2) button span { display: none; }
