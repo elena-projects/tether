@@ -249,7 +249,7 @@ const WorryTool: React.FC<{ zh: boolean; language: string; onDone: () => void; o
         <span><PenLine size={20} /></span><span><strong>{zh ? '写下来' : 'Write it down'}</strong><small>{zh ? '用几句话把担忧放到一边' : 'Set a worry aside in a few words'}</small></span>
       </button>
       <button onClick={onVisual}>
-        <span><Shapes size={20} /></span><span><strong>{zh ? '视觉化' : 'Visualize it'}</strong><small>{zh ? '用颜色、形状和质感表达' : 'Use color, shape, and texture'}</small></span>
+        <span><Shapes size={20} /></span><span><strong>{zh ? '视觉化' : 'Visualize it'}</strong><small>{zh ? '自由画画，或用颜色与形状表达' : 'Draw freely, or express it with color and shape'}</small></span>
       </button>
       <button className="worry-history-link" onClick={onReview}><History size={14} />{zh ? '回看以前写下的担忧' : 'Look back at past worries'}</button>
     </div>

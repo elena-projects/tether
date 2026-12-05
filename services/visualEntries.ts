@@ -15,17 +15,35 @@ export interface VisualElement {
   rotation: number;
 }
 
+export interface VisualPoint {
+  x: number;
+  y: number;
+}
+
+export interface VisualStroke {
+  id: string;
+  hue: number;
+  saturation: number;
+  lightness: number;
+  width: number;
+  opacity: number;
+  points: VisualPoint[];
+}
+
 export interface VisualEntry {
   id: string;
   createdAt: number;
   memo: string;
   parentId?: string;
   elements: VisualElement[];
+  strokes: VisualStroke[];
 }
 
 const STORAGE_KEY = 'tether.visual.entries.v1';
 const ENTRY_LIMIT = 30;
 const ELEMENT_LIMIT = 8;
+const STROKE_LIMIT = 36;
+const POINT_LIMIT = 160;
 
 const finite = (value: unknown, fallback: number) => typeof value === 'number' && Number.isFinite(value) ? value : fallback;
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
@@ -44,15 +62,37 @@ const cleanElement = (raw: Partial<VisualElement>, index: number): VisualElement
   rotation: clamp(finite(raw.rotation, 0), -180, 180),
 });
 
+const cleanStroke = (raw: Partial<VisualStroke>, index: number): VisualStroke | null => {
+  if (!Array.isArray(raw.points) || raw.points.length === 0) return null;
+  const points = raw.points.slice(0, POINT_LIMIT).map(point => ({
+    x: clamp(finite(point?.x, 50), 0, 100),
+    y: clamp(finite(point?.y, 50), 0, 100),
+  }));
+  return {
+    id: typeof raw.id === 'string' && raw.id.length <= 80 ? raw.id : `stroke-${index}`,
+    hue: clamp(finite(raw.hue, 18), 0, 360),
+    saturation: clamp(finite(raw.saturation, 62), 0, 100),
+    lightness: clamp(finite(raw.lightness, 48), 15, 90),
+    width: clamp(finite(raw.width, 3), 0.6, 12),
+    opacity: clamp(finite(raw.opacity, 0.82), 0.12, 1),
+    points,
+  };
+};
+
 const cleanEntry = (raw: Partial<VisualEntry>): VisualEntry | null => {
-  if (!Array.isArray(raw.elements) || raw.elements.length === 0) return null;
+  const elements = Array.isArray(raw.elements) ? raw.elements.slice(0, ELEMENT_LIMIT).map(cleanElement) : [];
+  const strokes = Array.isArray(raw.strokes)
+    ? raw.strokes.slice(0, STROKE_LIMIT).map(cleanStroke).filter((stroke): stroke is VisualStroke => Boolean(stroke))
+    : [];
+  if (elements.length === 0 && strokes.length === 0) return null;
   const createdAt = finite(raw.createdAt, Date.now());
   return {
     id: typeof raw.id === 'string' && raw.id.length <= 80 ? raw.id : `visual-${createdAt}`,
     createdAt,
     memo: typeof raw.memo === 'string' ? raw.memo.slice(0, 120) : '',
     parentId: typeof raw.parentId === 'string' && raw.parentId.length <= 80 ? raw.parentId : undefined,
-    elements: raw.elements.slice(0, ELEMENT_LIMIT).map(cleanElement),
+    elements,
+    strokes,
   };
 };
 
@@ -89,13 +129,17 @@ const writeVisualEntries = (entries: VisualEntry[]) => {
   }
 };
 
-export const saveVisualEntry = (elements: VisualElement[], memo = '', parentId?: string): VisualEntry => {
+export const saveVisualEntry = (elements: VisualElement[], strokes: VisualStroke[], memo = '', parentId?: string): VisualEntry => {
+  const cleanStrokes = strokes.slice(0, STROKE_LIMIT).map(cleanStroke).filter((stroke): stroke is VisualStroke => Boolean(stroke));
+  const cleanElements = elements.slice(0, ELEMENT_LIMIT).map(cleanElement);
+  if (cleanElements.length === 0 && cleanStrokes.length === 0) throw new Error('visual_entry_empty');
   const entry: VisualEntry = {
     id: `visual-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
     createdAt: Date.now(),
     memo: memo.trim().slice(0, 120),
     parentId,
-    elements: elements.slice(0, ELEMENT_LIMIT).map(cleanElement),
+    elements: cleanElements,
+    strokes: cleanStrokes,
   };
   if (!writeVisualEntries([entry, ...readVisualEntries()])) throw new Error('visual_storage_unavailable');
   return entry;
