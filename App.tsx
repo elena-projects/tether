@@ -18,7 +18,8 @@ import SafetyNet from './components/SafetyNet';
 import WallPanel from './components/WallPanel';
 import FeedbackWidget from './components/FeedbackWidget';
 import EmotionSpaces from './components/EmotionSpaces';
-import { Send, Heart, ShieldAlert, Loader2, BookOpen, Users, MessagesSquare, Volume2, VolumeX, Radio, Globe, ArrowLeft, ArrowRight, Sun, Moon, LogOut, LifeBuoy } from 'lucide-react';
+import PassKindnessForward from './components/PassKindnessForward';
+import { Send, Heart, ShieldAlert, Loader2, BookOpen, Users, MessagesSquare, Volume2, VolumeX, Radio, Globe, ArrowLeft, ArrowRight, Sun, Moon, LogOut, LifeBuoy, HandHeart } from 'lucide-react';
 
 const INITIAL_STATE: TetherState = {
   valence: 50,
@@ -65,6 +66,7 @@ export default function App() {
   const [showSafety, setShowSafety] = useState(false);   // crisis-support screen
   const [showKit, setShowKit] = useState(false);         // reset kit + emotion journal
   const [showWall, setShowWall] = useState(false);       // always-on "kind words" wall
+  const [showKindness, setShowKindness] = useState(false); // verified external ways to support mental health work
   // Post-login flow: 'welcome' (a calm "remember you" screen) → 'main' (the dashboard).
   const [phase, setPhase] = useState<'welcome' | 'main'>('welcome');
   // Within the main phase, a gentle 3-step ritual instead of one dense dashboard.
@@ -554,6 +556,8 @@ export default function App() {
         />
       )}
 
+      {showKindness && <PassKindnessForward language={language} onClose={() => setShowKindness(false)} />}
+
       {showKit && (
         <ResetKit
           language={language}
@@ -571,7 +575,7 @@ export default function App() {
       />
 
       <div 
-        inert={showLanding || phase === 'welcome'}
+        inert={showLanding || phase === 'welcome' || showSafety || showWall || showKit || showKindness || showHistory}
         className={`app-shell relative min-h-screen w-full transition-[background-color] duration-500 ease-linear flex flex-col items-center ${theme.text} font-mono selection:bg-white/30`}
         style={{ backgroundColor: bgColor }}
       >
@@ -604,6 +608,10 @@ export default function App() {
                     <MessagesSquare size={18} />
                     <span className="wall-mobile-label sm:hidden text-[11px] font-semibold tracking-widest">{zh ? '留言' : 'Wall'}</span>
                     <span className="wall-desktop-label hidden sm:inline text-[11px] font-semibold tracking-widest">{zh ? '留言墙' : 'Community'}</span>
+                 </button>
+
+                 <button onClick={() => setShowKindness(true)} className="kindness-entry flex items-center gap-1.5 rounded-full border px-2.5 sm:px-3 py-1.5 transition-colors" title={zh ? '传递善意' : 'Pass Kindness Forward'} aria-label={zh ? '打开传递善意页面' : 'Open Pass Kindness Forward'}>
+                    <HandHeart size={18} /><span className="kindness-mobile-label sm:hidden text-[11px] font-semibold tracking-widest">{zh ? '善意' : 'Give'}</span><span className="hidden sm:inline text-[11px] font-semibold tracking-widest">{zh ? '传递善意' : 'Give'}</span>
                  </button>
 
                  <button onClick={toggleSound} className={`transition-opacity ${soundOn ? 'opacity-80 hover:opacity-100' : 'opacity-60 hover:opacity-90'}`} title={soundOn ? (zh ? '关闭疗愈音' : 'Sound on') : (zh ? '开启疗愈音' : 'Sound off')} aria-label={soundOn ? (zh ? '关闭疗愈音' : 'Turn sound off') : (zh ? '开启疗愈音' : 'Turn sound on')} aria-pressed={soundOn}>

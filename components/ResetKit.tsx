@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { X, Wind, Anchor, Heart, Inbox, ChevronLeft, History, Loader2, Check, Send } from 'lucide-react';
+import { X, Wind, Anchor, Heart, Inbox, ChevronLeft, History, Loader2, Check, Send, PenLine, Shapes } from 'lucide-react';
 import { readOwnJournal } from '../services/journal';
 import { readOwnSent, SentMessage } from '../services/sent';
 import { readOwnWorries, appendWorry, updateWorry, Worry, WorryOutcome } from '../services/worries';
 import { groundingReply, worryReply } from '../services/geminiService';
+import VisualMode from './VisualMode';
 
 // A small "in-the-moment reset" toolkit + your emotion journal, in one place: evidence-based
 // micro-tools for when things feel like too much (paced breathing, 5-4-3-2-1 grounding, a
@@ -13,7 +14,7 @@ import { groundingReply, worryReply } from '../services/geminiService';
 interface LogEntry { id: number; timestamp: number; valence: number; arousal: number; message: string; }
 
 type Props = { language: 'en' | 'zh' | string; onClose: () => void; onUsed?: (tool: string) => void; version?: number };
-type Tool = 'menu' | 'breathe' | 'ground' | 'kind' | 'worry' | 'worries';
+type Tool = 'menu' | 'breathe' | 'ground' | 'kind' | 'worry' | 'worries' | 'visual';
 
 const ResetKit: React.FC<Props> = ({ language, onClose, onUsed, version = 0 }) => {
   const zh = language === 'zh';
@@ -43,7 +44,7 @@ const ResetKit: React.FC<Props> = ({ language, onClose, onUsed, version = 0 }) =
   return (
     <div className="modal-overlay viewport-overlay fixed inset-0 z-[68] bg-black/45 backdrop-blur-sm flex items-center justify-center p-4" onClick={onClose}>
       <div role="dialog" aria-modal="true" aria-label={zh ? '急救工具箱和情绪足迹' : 'Reset kit and mood journey'} onClick={(e) => e.stopPropagation()} style={{ background: 'var(--bg-base)' }}
-           className="modal-panel w-full max-w-md max-h-[90vh] overflow-y-auto no-scrollbar rounded-3xl shadow-2xl text-white flex flex-col">
+           className={`modal-panel w-full ${tool === 'visual' ? 'max-w-5xl' : 'max-w-md'} max-h-[90vh] overflow-y-auto no-scrollbar rounded-3xl shadow-2xl text-white flex flex-col`}>
         {/* header */}
         <div className="flex items-center gap-3 px-6 py-4 border-b border-white/10 shrink-0">
           {tool !== 'menu' && (
@@ -77,8 +78,9 @@ const ResetKit: React.FC<Props> = ({ language, onClose, onUsed, version = 0 }) =
           {tool === 'breathe' && <Breathe zh={zh} />}
           {tool === 'ground' && <Ground zh={zh} language={language} />}
           {tool === 'kind' && <Kind zh={zh} />}
-          {tool === 'worry' && <WorryTool zh={zh} language={language} onDone={() => setTool('menu')} onReview={() => setTool('worries')} />}
+          {tool === 'worry' && <WorryTool zh={zh} language={language} onDone={() => setTool('menu')} onReview={() => setTool('worries')} onVisual={() => setTool('visual')} />}
           {tool === 'worries' && <Worries zh={zh} />}
+          {tool === 'visual' && <VisualMode zh={zh} onBreathe={() => setTool('breathe')} onGround={() => setTool('ground')} />}
         </div>
       </div>
     </div>
@@ -219,7 +221,8 @@ const Kind: React.FC<{ zh: boolean }> = ({ zh }) => {
 };
 
 // ---- Worry postponement ----
-const WorryTool: React.FC<{ zh: boolean; language: string; onDone: () => void; onReview: () => void }> = ({ zh, language, onDone, onReview }) => {
+const WorryTool: React.FC<{ zh: boolean; language: string; onDone: () => void; onReview: () => void; onVisual: () => void }> = ({ zh, language, onDone, onReview, onVisual }) => {
+  const [entryMode, setEntryMode] = useState<'choose' | 'write'>('choose');
   const [text, setText] = useState('');
   const [sent, setSent] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -235,6 +238,22 @@ const WorryTool: React.FC<{ zh: boolean; language: string; onDone: () => void; o
     try { setReply(await worryReply(text.trim(), language as any)); }
     finally { setLoading(false); setSent(true); }
   };
+
+  if (entryMode === 'choose') return (
+    <div className="worry-mode-choice">
+      <div>
+        <h3>{zh ? '此刻更想怎么表达？' : 'How would you like to express this?'}</h3>
+        <p>{zh ? '不需要选得很准确，随时都可以回来换一种方式。' : 'There is no exact choice to make. You can return and switch at any time.'}</p>
+      </div>
+      <button onClick={() => setEntryMode('write')}>
+        <span><PenLine size={20} /></span><span><strong>{zh ? '写下来' : 'Write it down'}</strong><small>{zh ? '用几句话把担忧放到一边' : 'Set a worry aside in a few words'}</small></span>
+      </button>
+      <button onClick={onVisual}>
+        <span><Shapes size={20} /></span><span><strong>{zh ? '视觉化' : 'Visualize it'}</strong><small>{zh ? '用颜色、形状和质感表达' : 'Use color, shape, and texture'}</small></span>
+      </button>
+      <button className="worry-history-link" onClick={onReview}><History size={14} />{zh ? '回看以前写下的担忧' : 'Look back at past worries'}</button>
+    </div>
+  );
 
   if (loading) return (
     <div className="flex flex-col items-center justify-center text-center py-16 min-h-[15rem]">
