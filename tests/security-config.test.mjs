@@ -37,4 +37,6 @@ test('PWA shell is installable without caching private or user-generated API dat
   assert.match(worker, /url\.pathname\.startsWith\('\/api\/'\)/);
   assert.match(worker, /url\.pathname === '\/analytics\.js'/);
   assert.doesNotMatch(worker, /caches\.put\([^\n]*(feedback|spaces|wall|state)/i);
+  const nginx = await readFile(new URL('../nginx.conf', import.meta.url), 'utf8');
+  assert.match(nginx, /location = \/manifest\.webmanifest \{[\s\S]*default_type application\/manifest\+json;/);
 });
