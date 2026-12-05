@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from 'react';
-import { Brain, ExternalLink, FlaskConical, Globe2, GraduationCap, HandHeart, Info, MapPin, ShieldCheck, X } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { ArrowLeft, ArrowRight, Brain, ExternalLink, FlaskConical, Globe2, GraduationCap, HandHeart, Info, MapPin, RotateCcw, ShieldCheck, X } from 'lucide-react';
 
-type Region = 'all' | 'china' | 'international';
-type Focus = 'all' | 'mental' | 'youth' | 'research' | 'education';
+type Region = 'any' | 'china' | 'international';
+type Focus = 'mental' | 'youth' | 'research' | 'education';
+type Intent = 'donate' | 'learn' | 'either';
 type Props = { language: 'zh' | 'en' | string; onClose: () => void };
 
 interface Organization {
@@ -12,8 +13,8 @@ interface Organization {
   tag: { zh: string; en: string };
   description: { zh: string; en: string };
   payment: { zh: string; en: string };
-  region: Exclude<Region, 'all'>;
-  focuses: Exclude<Focus, 'all'>[];
+  region: Exclude<Region, 'any'>;
+  focuses: Focus[];
   officialUrl: string;
   donationUrl?: string;
   status?: 'paused' | 'unverified';
@@ -68,15 +69,59 @@ const focusIcon = (focuses: Organization['focuses']) => focuses.includes('resear
 
 const PassKindnessForward: React.FC<Props> = ({ language, onClose }) => {
   const zh = language === 'zh';
-  const [region, setRegion] = useState<Region>('all');
-  const [focus, setFocus] = useState<Focus>('all');
+  const [step, setStep] = useState(0);
+  const [region, setRegion] = useState<Region | null>(null);
+  const [focus, setFocus] = useState<Focus | null>(null);
+  const [intent, setIntent] = useState<Intent | null>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') onClose(); };
     window.addEventListener('keydown', onKey); return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
-  const visible = ORGANIZATIONS.filter(item => (region === 'all' || item.region === region) && (focus === 'all' || item.focuses.includes(focus)));
-  const regions: Array<{ id: Region; zh: string; en: string }> = [{ id: 'all', zh: '全部地区', en: 'All regions' }, { id: 'china', zh: '中国大陆', en: 'Mainland China' }, { id: 'international', zh: '国际', en: 'International' }];
-  const focuses: Array<{ id: Focus; zh: string; en: string }> = [{ id: 'all', zh: '全部方向', en: 'All focuses' }, { id: 'mental', zh: '心理健康', en: 'Mental health' }, { id: 'youth', zh: '青少年', en: 'Youth' }, { id: 'research', zh: '脑科学与研究', en: 'Brain & research' }, { id: 'education', zh: '科普与支持', en: 'Education & support' }];
+  useEffect(() => { if (scrollRef.current) scrollRef.current.scrollTop = 0; }, [step]);
+  const regions: Array<{ id: Region; zh: string; en: string; detailZh: string; detailEn: string }> = [
+    { id: 'china', zh: '中国大陆', en: 'Mainland China', detailZh: '优先了解本地公益项目', detailEn: 'Prioritize local public-interest projects' },
+    { id: 'international', zh: '国际项目', en: 'International', detailZh: '了解海外研究与公益机构', detailEn: 'Explore international research and charities' },
+    { id: 'any', zh: '都可以', en: 'No preference', detailZh: '让关注方向决定结果', detailEn: 'Let your preferred focus guide the results' },
+  ];
+  const focuses: Array<{ id: Focus; zh: string; en: string; detailZh: string; detailEn: string }> = [
+    { id: 'youth', zh: '儿童与青少年', en: 'Children & youth', detailZh: '校园支持、早期识别与成长关怀', detailEn: 'School support, early help, and youth wellbeing' },
+    { id: 'mental', zh: '广泛心理健康', en: 'Mental health', detailZh: '抑郁、焦虑与社会心理支持', detailEn: 'Depression, anxiety, and community mental health' },
+    { id: 'research', zh: '脑科学与研究', en: 'Brain & research', detailZh: '支持循证研究和新的治疗理解', detailEn: 'Support evidence-based research and new knowledge' },
+    { id: 'education', zh: '科普与社区服务', en: 'Education & community', detailZh: '公众教育、热线与社区实践', detailEn: 'Public education, hotlines, and community services' },
+  ];
+  const intents: Array<{ id: Intent; zh: string; en: string; detailZh: string; detailEn: string }> = [
+    { id: 'donate', zh: '寻找可直接参与的官方入口', en: 'Find a verified official donation page', detailZh: '只显示已核实的官方捐赠入口', detailEn: 'Only show verified official donation links' },
+    { id: 'learn', zh: '先了解项目，再决定', en: 'Learn first, then decide', detailZh: '可以包括暂未开放在线捐赠的项目', detailEn: 'May include projects without an active donation page' },
+    { id: 'either', zh: '两种都可以', en: 'Either is fine', detailZh: '先看最符合关注方向的机构', detailEn: 'Prioritize the closest match to your interests' },
+  ];
+
+  const exactMatches = step === 3 && region && focus && intent ? ORGANIZATIONS.filter(item =>
+    (region === 'any' || item.region === region)
+    && item.focuses.includes(focus)
+    && (intent !== 'donate' || Boolean(item.donationUrl && item.status !== 'paused'))
+  ) : [];
+  const rankedMatches = step === 3 && region && focus && intent ? [...ORGANIZATIONS]
+    .filter(item => intent !== 'donate' || Boolean(item.donationUrl && item.status !== 'paused'))
+    .sort((a, b) => {
+      const score = (item: Organization) => (region === 'any' ? 1 : item.region === region ? 4 : 0)
+        + (item.focuses.includes(focus) ? 6 : 0)
+        + (intent === 'donate' && item.donationUrl ? 3 : intent === 'learn' ? 2 : 1);
+      return score(b) - score(a);
+    }).slice(0, 3) : [];
+  const visible = exactMatches.length ? exactMatches : rankedMatches;
+  const isFallback = step === 3 && exactMatches.length === 0;
+  const selectedValue = step === 0 ? region : step === 1 ? focus : intent;
+  const resetQuiz = () => { setStep(0); setRegion(null); setFocus(null); setIntent(null); };
+  const goNext = () => { if (selectedValue) setStep(current => Math.min(3, current + 1)); };
+
+  const question = step === 0 ? {
+    title: zh ? '你希望这份善意主要去向哪里？' : 'Where would you like this kindness to go?', options: regions, value: region, select: (id: string) => setRegion(id as Region),
+  } : step === 1 ? {
+    title: zh ? '你更想支持哪一种工作？' : 'What kind of work matters most to you?', options: focuses, value: focus, select: (id: string) => setFocus(id as Focus),
+  } : {
+    title: zh ? '你现在希望怎样参与？' : 'How would you like to take part?', options: intents, value: intent, select: (id: string) => setIntent(id as Intent),
+  };
 
   return (
     <div className="modal-overlay viewport-overlay fixed inset-0 z-[72] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4" onClick={onClose}>
@@ -85,18 +130,34 @@ const PassKindnessForward: React.FC<Props> = ({ language, onClose }) => {
           <div className="kindness-brand"><span><HandHeart size={22} /></span><div><p>TETHER</p><h2 id="kindness-title">{zh ? '传递善意' : 'Pass Kindness Forward'}</h2></div></div>
           <button onClick={onClose} aria-label={zh ? '关闭传递善意页面' : 'Close Pass Kindness Forward'}><X size={20} /></button>
         </header>
-        <div className="kindness-scroll">
+        <div className="kindness-scroll" ref={scrollRef}>
           <div className="kindness-intro">
             <p>{zh ? '支持心理健康研究与公益实践，让善意流向更广阔的心灵支持领域。' : 'Support mental health research and evidence-based initiatives that help us better understand and care for the human mind.'}</p>
             <div><ShieldCheck size={20} /><span>{zh ? 'Tether 完全免费，也不经手任何捐款。所有按钮都直接前往机构官网，是否参与完全由你决定。' : 'Tether is free and never handles donations. Every button goes directly to an organization’s official site, and contributing is completely optional.'}</span></div>
           </div>
 
-          <div className="kindness-filters">
-            <fieldset><legend>{zh ? '地区' : 'Region'}</legend><div>{regions.map(option => <button key={option.id} aria-pressed={region === option.id} onClick={() => setRegion(option.id)}>{zh ? option.zh : option.en}</button>)}</div></fieldset>
-            <fieldset><legend>{zh ? '方向' : 'Focus'}</legend><div>{focuses.map(option => <button key={option.id} aria-pressed={focus === option.id} onClick={() => setFocus(option.id)}>{zh ? option.zh : option.en}</button>)}</div></fieldset>
-          </div>
-
-          <div className="kindness-grid">
+          {step < 3 ? <section className="kindness-quiz" aria-labelledby="kindness-question">
+            <div className="kindness-progress" aria-label={zh ? `问卷进度：第 ${step + 1} 题，共 3 题` : `Question ${step + 1} of 3`}>
+              <span>{zh ? `第 ${step + 1} 题 / 共 3 题` : `Question ${step + 1} of 3`}</span>
+              <div>{[0, 1, 2].map(index => <i key={index} className={index <= step ? 'is-active' : ''} />)}</div>
+            </div>
+            <h3 id="kindness-question">{question.title}</h3>
+            <div className="kindness-answers" role="radiogroup" aria-labelledby="kindness-question">
+              {question.options.map(option => <button key={option.id} role="radio" aria-checked={question.value === option.id} onClick={() => question.select(option.id)}>
+                <strong>{zh ? option.zh : option.en}</strong><span>{zh ? option.detailZh : option.detailEn}</span>
+              </button>)}
+            </div>
+            <div className="kindness-quiz-actions">
+              {step > 0 ? <button className="is-back" onClick={() => setStep(current => current - 1)}><ArrowLeft size={16} />{zh ? '上一题' : 'Back'}</button> : <span />}
+              <button className="is-next" disabled={!selectedValue} onClick={goNext}>{step === 2 ? (zh ? '查看匹配结果' : 'See my matches') : (zh ? '下一题' : 'Next')}<ArrowRight size={16} /></button>
+            </div>
+          </section> : <>
+            <section className="kindness-results-head">
+              <div><p>{zh ? '根据你的选择' : 'Based on your answers'}</p><h3>{isFallback ? (zh ? '暂时没有完全符合的安全入口' : 'No exact verified match is available yet') : (zh ? `为你筛选出 ${visible.length} 个选择` : `${visible.length} matched option${visible.length === 1 ? '' : 's'}`)}</h3>
+                <span>{isFallback ? (zh ? '下面是目前最接近的已核实机构；我们不会为了凑结果提供未经核实的捐赠链接。' : 'These are the closest verified organizations. We will not show an unverified donation link just to fill the results.') : (zh ? '你可以先了解，不需要现在作出任何决定。' : 'You can simply learn more—there is no need to decide now.')}</span></div>
+              <button onClick={resetQuiz}><RotateCcw size={15} />{zh ? '重新填写' : 'Start again'}</button>
+            </section>
+            <div className="kindness-grid">
             {visible.map(item => <article key={item.id} className="kindness-card">
               <div className="kindness-card-top"><span>{focusIcon(item.focuses)}</span><div><p><MapPin size={13} />{zh ? item.location.zh : item.location.en}</p><h3>{zh ? item.name.zh : item.name.en}</h3></div></div>
               <span className="kindness-tag">{zh ? item.tag.zh : item.tag.en}</span>
@@ -108,7 +169,8 @@ const PassKindnessForward: React.FC<Props> = ({ language, onClose }) => {
                 {item.donationUrl && <a href={item.officialUrl} target="_blank" rel="noopener noreferrer" className="kindness-official">{zh ? '机构官网' : 'Official site'}</a>}
               </div>
             </article>)}
-          </div>
+            </div>
+          </>}
 
           <footer className="kindness-disclaimer">
             <Globe2 size={20} />

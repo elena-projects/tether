@@ -247,6 +247,28 @@ html[data-theme="day"] .app-header button:focus-visible {
 .kindness-intro > p { font-family: Georgia, serif; font-size: clamp(1.25rem, 2.5vw, 2rem); line-height: 1.45; }
 .kindness-intro > div { display: flex; align-items: flex-start; gap: .75rem; padding: .9rem; border: 1px solid rgb(var(--tint) / .15); border-radius: 6px; background: rgb(var(--tint) / .03); font-size: .75rem; line-height: 1.65; }
 .kindness-intro > div svg { flex-shrink: 0; color: var(--rose); }
+.kindness-quiz { width: min(46rem, 100%); margin: .5rem auto 1.5rem; padding: clamp(1.1rem, 3vw, 2rem); border: 1px solid rgb(var(--tint) / .15); border-radius: 8px; background: rgb(var(--tint) / .025); }
+.kindness-progress { display: flex; align-items: center; justify-content: space-between; gap: 1rem; color: rgb(var(--tint) / .55); font-size: .65rem; font-weight: 700; letter-spacing: .08em; }
+.kindness-progress > div { width: min(12rem, 45%); display: grid; grid-template-columns: repeat(3, 1fr); gap: .35rem; }
+.kindness-progress i { height: 3px; border-radius: 999px; background: rgb(var(--tint) / .12); }
+.kindness-progress i.is-active { background: var(--rose); }
+.kindness-quiz h3 { margin-top: 1.4rem; font-family: Georgia, serif; font-size: clamp(1.35rem, 3vw, 1.9rem); line-height: 1.4; }
+.kindness-answers { display: grid; gap: .65rem; margin-top: 1.25rem; }
+.kindness-answers button { min-height: 4.5rem; display: grid; gap: .3rem; align-content: center; padding: .8rem 1rem; border: 1px solid rgb(var(--tint) / .16); border-radius: 7px; background: rgb(var(--tint) / .015); text-align: left; transition: border-color .18s ease, background .18s ease, transform .18s ease; }
+.kindness-answers button:hover, .kindness-answers button:focus-visible { border-color: rgb(var(--tint) / .38); transform: translateY(-1px); }
+.kindness-answers button[aria-checked=true] { border-color: var(--rose); background: rgb(var(--tint) / .055); box-shadow: inset 3px 0 0 var(--rose); }
+.kindness-answers strong { font-size: .82rem; }
+.kindness-answers span { font-size: .68rem; line-height: 1.55; opacity: .58; }
+.kindness-quiz-actions { min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1.25rem; }
+.kindness-quiz-actions button { min-height: 42px; display: inline-flex; align-items: center; justify-content: center; gap: .4rem; padding: .55rem .9rem; border-radius: 6px; font-size: .72rem; font-weight: 700; }
+.kindness-quiz-actions .is-back { color: rgb(var(--tint) / .65); }
+.kindness-quiz-actions .is-next { border: 1px solid var(--rose); background: var(--rose); color: #fffaf5; }
+.kindness-quiz-actions .is-next:disabled { cursor: not-allowed; opacity: .35; }
+.kindness-results-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; padding: 1.15rem 0 .2rem; border-top: 1px solid rgb(var(--tint) / .12); }
+.kindness-results-head p { color: var(--rose); font-size: .65rem; font-weight: 700; letter-spacing: .1em; }
+.kindness-results-head h3 { margin-top: .25rem; font-family: Georgia, serif; font-size: 1.3rem; }
+.kindness-results-head span { display: block; max-width: 42rem; margin-top: .35rem; font-size: .7rem; line-height: 1.6; opacity: .6; }
+.kindness-results-head > button { min-height: 40px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; gap: .4rem; padding: .5rem .75rem; border: 1px solid rgb(var(--tint) / .18); border-radius: 6px; font-size: .68rem; }
 .kindness-filters { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.5rem; padding: 1rem 0; border-top: 1px solid rgb(var(--tint) / .12); border-bottom: 1px solid rgb(var(--tint) / .12); }
 .kindness-filters fieldset { display: grid; gap: .5rem; }
 .kindness-filters legend { font-size: .65rem; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; opacity: .5; }
@@ -564,6 +586,8 @@ input, textarea { scroll-margin-block: 1.5rem; }
   .kindness-scroll { padding: 1rem; }
   .kindness-intro { grid-template-columns: 1fr; gap: 1rem; }
   .kindness-intro > p { font-size: 1.4rem; }
+  .kindness-quiz { padding: 1rem; }
+  .kindness-results-head { align-items: flex-start; flex-direction: column; }
   .kindness-filters { grid-template-columns: 1fr; gap: 1rem; }
   .kindness-grid { grid-template-columns: 1fr; }
   .kindness-card { min-height: 0; }
