@@ -13,12 +13,12 @@ import VisualMode from './VisualMode';
 
 interface LogEntry { id: number; timestamp: number; valence: number; arousal: number; message: string; }
 
-type Props = { language: 'en' | 'zh' | string; onClose: () => void; onUsed?: (tool: string) => void; version?: number };
-type Tool = 'menu' | 'breathe' | 'ground' | 'kind' | 'worry' | 'worries' | 'visual';
+export type ResetTool = 'menu' | 'breathe' | 'ground' | 'kind' | 'worry' | 'worries' | 'visual';
+type Props = { language: 'en' | 'zh' | string; onClose: () => void; onUsed?: (tool: string) => void; version?: number; initialTool?: ResetTool };
 
-const ResetKit: React.FC<Props> = ({ language, onClose, onUsed, version = 0 }) => {
+const ResetKit: React.FC<Props> = ({ language, onClose, onUsed, version = 0, initialTool = 'menu' }) => {
   const zh = language === 'zh';
-  const [tool, setTool] = useState<Tool>('menu');
+  const [tool, setTool] = useState<ResetTool>(initialTool);
   const [logs, setLogs] = useState<LogEntry[]>([]);
   const [sent, setSent] = useState<SentMessage[]>([]);
   useEffect(() => {
@@ -32,14 +32,14 @@ const ResetKit: React.FC<Props> = ({ language, onClose, onUsed, version = 0 }) =
     return () => window.removeEventListener('keydown', onKey);
   }, [tool, onClose]);
 
-  const items: { key: Tool; icon: React.ReactNode; title: string; sub: string }[] = [
+  const items: { key: ResetTool; icon: React.ReactNode; title: string; sub: string }[] = [
     { key: 'breathe', icon: <Wind size={20} />, title: zh ? '跟着呼吸' : 'Breathe', sub: zh ? '慢下来，几口气就好' : 'Slow down in a few breaths' },
     { key: 'ground', icon: <Anchor size={20} />, title: zh ? '回到当下' : 'Ground', sub: zh ? '写下身边看到、摸到的，把自己拉回来' : 'Note what you see and touch, come back to now' },
     { key: 'kind', icon: <Heart size={20} />, title: zh ? '善待自己' : 'Be kind' , sub: zh ? '像对朋友一样对自己' : 'Speak to yourself like a friend' },
     { key: 'worry', icon: <Inbox size={20} />, title: zh ? '放下担忧' : 'Set it aside', sub: zh ? '写下、收起来，之后再回看' : 'Set it down, look back later' },
   ];
 
-  const enter = (t: Tool) => { setTool(t); onUsed?.(t); };
+  const enter = (t: ResetTool) => { setTool(t); onUsed?.(t); };
 
   return (
     <div className="modal-overlay viewport-overlay fixed inset-0 z-[68] bg-black/45 backdrop-blur-sm flex items-center justify-center p-4" onClick={onClose}>

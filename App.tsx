@@ -20,6 +20,8 @@ import FeedbackWidget from './components/FeedbackWidget';
 import EmotionSpaces from './components/EmotionSpaces';
 import PassKindnessForward from './components/PassKindnessForward';
 import InstallPrompt from './components/InstallPrompt';
+import NeedChooser, { NeedChoice } from './components/NeedChooser';
+import type { ResetTool } from './components/ResetKit';
 import { Send, Heart, ShieldAlert, Loader2, BookOpen, Users, MessagesSquare, Volume2, VolumeX, Radio, Globe, ArrowLeft, ArrowRight, Sun, Moon, LogOut, LifeBuoy, HandHeart } from 'lucide-react';
 
 const INITIAL_STATE: TetherState = {
@@ -66,12 +68,13 @@ export default function App() {
   const [showHistory, setShowHistory] = useState(false);
   const [showSafety, setShowSafety] = useState(false);   // crisis-support screen
   const [showKit, setShowKit] = useState(false);         // reset kit + emotion journal
+  const [kitInitialTool, setKitInitialTool] = useState<ResetTool>('menu');
   const [showWall, setShowWall] = useState(false);       // always-on "kind words" wall
   const [showKindness, setShowKindness] = useState(false); // verified external ways to support mental health work
   // Post-login flow: 'welcome' (a calm "remember you" screen) → 'main' (the dashboard).
   const [phase, setPhase] = useState<'welcome' | 'main'>('welcome');
   // Within the main phase, a gentle 3-step ritual instead of one dense dashboard.
-  const [step, setStep] = useState<'checkin' | 'reflect' | 'respond' | 'close'>('checkin');
+  const [step, setStep] = useState<'checkin' | 'choose' | 'reflect' | 'respond' | 'close'>('checkin');
   const checkinRecorded = useRef(false);
 
   // App State
@@ -188,7 +191,7 @@ export default function App() {
     if (!username.trim()) {
       setCurrentUser(null);
       setPhase('main');
-      setStep('respond');
+      setStep('checkin');
       setShowLanding(false);
       return;
     }
@@ -491,6 +494,22 @@ export default function App() {
     setShowLanding(true);
   };
 
+  const openKit = (tool: ResetTool = 'menu') => {
+    setKitInitialTool(tool);
+    setShowKit(true);
+  };
+
+  const handleNeedChoice = (choice: NeedChoice) => {
+    // This event intentionally records only that the chooser helped navigation, not the
+    // selected emotional need or the user's mood coordinates.
+    try { (window as any).gtag?.('event', 'tether_need_chooser_used'); } catch {}
+    if (choice === 'calm') return openKit('menu');
+    if (choice === 'express') return openKit('visual');
+    if (choice === 'understood') return setStep('respond');
+    if (choice === 'reflect' || choice === 'unsure') return setStep('reflect');
+    if (choice === 'kindness') return setShowKindness(true);
+  };
+
   const theme = {
     text: 'text-white',
     uiBorder: 'border-white/30',
@@ -498,6 +517,7 @@ export default function App() {
   };
 
   const getRoleLabel = () => {
+    if (step === 'choose') return zh ? '选择此刻所需' : 'Choosing what helps';
     return step === 'respond' ? (zh ? '情绪空间' : 'Emotion spaces') : moodNow;
   };
 
@@ -566,6 +586,7 @@ export default function App() {
         <ResetKit
           language={language}
           version={journeyVersion}
+          initialTool={kitInitialTool}
           onClose={() => setShowKit(false)}
         />
       )}
@@ -604,7 +625,7 @@ export default function App() {
               </div>
               
               <div className="order-3 col-span-2 md:order-2 md:col-span-1 md:ml-auto flex items-center justify-center gap-5 md:gap-6">
-                 <button onClick={() => setShowKit(true)} className="flex items-center gap-1.5 text-[11px] tracking-widest uppercase opacity-90 hover:opacity-100 transition-opacity rounded-full px-2.5 sm:px-3 py-1.5" style={{ background: 'rgb(var(--tint) / 0.14)', color: 'var(--rose)' }} title={zh ? '急救工具箱 · 情绪足迹' : 'Reset kit · your journey'} aria-label={zh ? '急救工具箱 · 情绪足迹' : 'Reset kit · your journey'}>
+                 <button onClick={() => openKit('menu')} className="flex items-center gap-1.5 text-[11px] tracking-widest uppercase opacity-90 hover:opacity-100 transition-opacity rounded-full px-2.5 sm:px-3 py-1.5" style={{ background: 'rgb(var(--tint) / 0.14)', color: 'var(--rose)' }} title={zh ? '急救工具箱 · 情绪足迹' : 'Reset kit · your journey'} aria-label={zh ? '急救工具箱 · 情绪足迹' : 'Reset kit · your journey'}>
                     <LifeBuoy size={15} /> <span className="hidden sm:inline">{zh ? '稳一稳' : 'Reset'}</span>
                  </button>
 
@@ -693,11 +714,22 @@ export default function App() {
               {zh ? '拖动圆点，选出现在的心情和能量' : 'Drag to set your mood and energy'}
             </p>
 
-            <button onClick={() => setStep('respond')} className="group flex items-center gap-3 px-9 py-3.5 rounded-full text-sm tracking-widest transition-all duration-500" style={{ background: 'var(--rose)', color: '#2b2420' }}>
-              <span className="font-bold">{zh ? '进入情绪空间' : 'Enter an emotion space'}</span>
+            <button onClick={() => setStep('choose')} className="group flex items-center gap-3 px-9 py-3.5 rounded-full text-sm tracking-widest transition-all duration-500" style={{ background: 'var(--rose)', color: '#2b2420' }}>
+              <span className="font-bold">{zh ? '看看此刻需要什么' : 'See what might help'}</span>
               <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
             </button>
           </div>
+          )}
+
+          {/* ===== STEP 2 — CHOOSE SUPPORT ===== */}
+          {step === 'choose' && (
+            <NeedChooser
+              language={language}
+              state={state}
+              onChoose={handleNeedChoice}
+              onAdjust={() => setStep('checkin')}
+              onOpenSpaces={() => setStep('respond')}
+            />
           )}
 
           {/* ===== STEP 1.5 — REFLECT (a gentle "I see you" moment) ===== */}

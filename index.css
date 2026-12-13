@@ -153,6 +153,46 @@ html[data-theme="day"] .app-header button:focus-visible {
 }
 .kindness-entry:hover, .kindness-entry:focus-visible { color: var(--rose); border-color: var(--rose); background: rgb(var(--tint) / .06); }
 
+/* Need-led navigation after the mood pad. It keeps the full toolkit available while
+   presenting one calm decision at a time instead of making people hunt through menus. */
+.need-chooser { width: 100%; max-width: 46rem; display: grid; gap: 1.15rem; padding: .25rem 0 1rem; }
+.need-chooser > header { display: flex; flex-direction: column; align-items: center; text-align: center; gap: .5rem; margin-bottom: .25rem; }
+.need-chooser-mark { width: 48px; height: 48px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid rgb(var(--tint) / .2); border-radius: 50%; color: var(--rose); background: rgb(var(--tint) / .055); }
+.need-chooser h2 { font-family: Georgia, "Noto Serif SC", serif; font-size: clamp(1.35rem, 4vw, 2rem); line-height: 1.35; }
+.need-chooser > header p { max-width: 28rem; font-size: .8rem; line-height: 1.65; opacity: .62; }
+.need-choice-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.need-choice-grid > button { position: relative; min-height: 92px; display: grid; grid-template-columns: 42px minmax(0, 1fr); align-items: center; gap: .85rem; padding: 1rem; text-align: left; border: 1px solid rgb(var(--tint) / .17); border-radius: 10px; background: rgb(var(--tint) / .035); transition: border-color .2s ease, background .2s ease, transform .2s ease; }
+.need-choice-grid > button:hover, .need-choice-grid > button:focus-visible { border-color: var(--rose); background: rgb(var(--tint) / .075); transform: translateY(-1px); }
+.need-choice-grid > button.is-recommended { border-color: color-mix(in srgb, var(--rose) 58%, transparent); background: color-mix(in srgb, var(--rose) 9%, transparent); }
+.need-choice-icon { width: 42px; height: 42px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; color: var(--rose); background: rgb(var(--tint) / .08); }
+.need-choice-copy strong, .need-choice-copy small { display: block; }
+.need-choice-copy strong { padding-right: 1rem; font-size: .9rem; line-height: 1.4; }
+.need-choice-copy small { margin-top: .3rem; font-size: .72rem; line-height: 1.5; opacity: .58; }
+.need-choice-badge { position: absolute; top: .45rem; right: .55rem; font-size: .58rem; letter-spacing: .06em; color: var(--rose); opacity: .9; }
+.need-unsure { min-height: 62px; display: flex; align-items: center; justify-content: center; gap: .75rem; padding: .75rem 1rem; border: 1px dashed rgb(var(--tint) / .2); border-radius: 10px; background: transparent; text-align: left; }
+.need-unsure:hover, .need-unsure:focus-visible { border-color: var(--rose); background: rgb(var(--tint) / .04); }
+.need-unsure > svg { flex: 0 0 auto; color: var(--rose); }
+.need-unsure strong, .need-unsure small { display: block; }
+.need-unsure strong { font-size: .82rem; }
+.need-unsure small { margin-top: .2rem; font-size: .68rem; opacity: .55; }
+.need-chooser > footer { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .75rem 1.25rem; }
+.need-chooser > footer button { min-height: 44px; display: inline-flex; align-items: center; gap: .4rem; font-size: .72rem; text-decoration: underline; text-underline-offset: 3px; opacity: .62; }
+.need-chooser > footer button:hover, .need-chooser > footer button:focus-visible { opacity: 1; }
+.need-chooser :focus-visible { outline: 2px solid var(--rose); outline-offset: 3px; }
+
+@media (max-width: 640px) {
+  .need-chooser { gap: .8rem; padding-top: 0; }
+  .need-chooser > header { gap: .35rem; margin-bottom: 0; }
+  .need-chooser-mark { width: 42px; height: 42px; }
+  .need-chooser h2 { font-size: 1.35rem; }
+  .need-choice-grid { grid-template-columns: 1fr; gap: .55rem; }
+  .need-choice-grid > button { min-height: 76px; grid-template-columns: 38px minmax(0, 1fr); gap: .7rem; padding: .75rem; }
+  .need-choice-icon { width: 38px; height: 38px; }
+  .need-choice-copy strong { font-size: .84rem; }
+  .need-choice-copy small { font-size: .68rem; }
+  .need-unsure { min-height: 56px; }
+}
+
 /* Private visual expression: compact tools around a deliberately spacious canvas. */
 .worry-mode-choice { display: grid; gap: .75rem; padding: .5rem 0; }
 .worry-mode-choice > div { margin-bottom: .5rem; }
