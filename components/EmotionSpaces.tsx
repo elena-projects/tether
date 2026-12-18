@@ -3,10 +3,11 @@ import { ArrowLeft, ArrowRight, BookOpen, Check, Flag, Heart, Loader2, MessageCi
 import { Language, TetherState } from '../types';
 import { EMOTION_SPACES, EmotionComment, EmotionId, EmotionNote, ReportReason, SpaceError, readSpace, readComments, leaveNote, leaveComment, encourageNote, reportNote, reportComment } from '../services/emotionSpaces';
 
-interface Props { language: Language; state: TetherState; onAdjust: () => void; onRest: () => void; onNeedHelp: () => void; }
+interface Props { language: Language; state: TetherState; onAdjust: () => void; onRest: () => void; onNeedHelp: () => void; onOpenLetters: (mode: 'receive' | 'write') => void; }
 
 const REPORT_REASONS: Array<{ id: ReportReason; zh: string; en: string }> = [
   { id: 'abuse', zh: '辱骂、攻击或仇恨', en: 'Abuse, bullying, or hate' },
+  { id: 'defamation', zh: '造谣或针对他人的不实指控', en: 'Rumors or false allegations' },
   { id: 'privacy', zh: '个人信息或联系方式', en: 'Personal or contact information' },
   { id: 'sexual', zh: '色情或令人不适的内容', en: 'Sexual or inappropriate content' },
   { id: 'dangerous', zh: '危险行为或自伤鼓励', en: 'Dangerous or self-harm encouragement' },
@@ -219,7 +220,7 @@ const Room: React.FC<{ emotion: EmotionId; language: Language; onBack: () => voi
   </section>;
 }
 
-export default function EmotionSpaces({ language, state, onAdjust, onRest, onNeedHelp }: Props) {
+export default function EmotionSpaces({ language, state, onAdjust, onRest, onNeedHelp, onOpenLetters }: Props) {
   const zh = language === 'zh';
   const [emotion, setEmotion] = useState<EmotionId | null>(null);
   const suggested: EmotionId | null = state.valence === 50 && state.arousal === 50 ? null
@@ -230,6 +231,8 @@ export default function EmotionSpaces({ language, state, onAdjust, onRest, onNee
       <button className="space-back" onClick={onAdjust}><ArrowLeft size={16} />{zh ? '回到心情坐标' : 'Back to your mood'}</button>
       <header className="space-heading"><h2>{zh ? '此刻，哪一种感觉更靠近你？' : 'What feels closest right now?'}</h2><p>{zh ? '不必很确定，也不用只有一种。' : 'You do not need to be certain, or feel only one thing.'}</p></header>
       <div className="space-grid">{(Object.keys(EMOTION_SPACES) as EmotionId[]).map(id => { const room = EMOTION_SPACES[id]; return <button key={id} className="space-option" onClick={() => setEmotion(id)} style={{ '--space-color': room.color } as React.CSSProperties}><span className="space-swatch" /><span><strong>{room.label[language]}</strong><span>{room.hint[language]}</span>{suggested === id && <small>{zh ? '与你刚才的坐标接近' : 'Near your current mood'}</small>}</span><ArrowRight size={17} /></button>; })}</div>
+      {suggested === 'calm' && <aside className="space-letter-invite"><Heart size={18} /><div><strong>{zh ? '如果今天还有一点余力' : 'If you have a little capacity today'}</strong><p>{zh ? '愿意写几句话，留给下一位来到这里的人吗？' : 'Would you leave a few words for the next person who comes here?'}</p></div><button type="button" onClick={() => onOpenLetters('write')}>{zh ? '写一封信' : 'Write a letter'}</button></aside>}
+      {suggested !== 'calm' && <button type="button" className="space-letter-secondary" onClick={() => onOpenLetters('receive')}><BookOpen size={16} />{zh ? '也可以收一封写给此刻的信' : 'Or receive a letter for this moment'}</button>}
     </>}
     <button className="space-rest" onClick={onRest}>{zh ? '先在这里歇一会儿' : 'Take a quiet breath'}<ArrowRight size={16} /></button>
   </div>;

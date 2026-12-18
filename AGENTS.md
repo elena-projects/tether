@@ -81,6 +81,21 @@ API returns bounded public records without sender or targeting identifiers.
 Do not restore direct browser creation under the Firebase `messages` node. Client-side
 checks are useful for immediate feedback, but they are not a security boundary.
 
+## Stranger Letters
+
+Emotion-specific stranger letters use the fixed-action `/api/letters` endpoint. The
+browser never reads Firebase directly. Letters and custom thanks are strictly moderated,
+carry no sender identity, and cannot create a private conversation or reply chain.
+
+- Calm or positive check-ins gently recommend writing; difficult check-ins recommend
+  receiving. These are suggestions, never obligations inferred from mood.
+- Reports require a fixed reason and are screened before actionable content reaches the
+  private inbox.
+- Blocked letter and thanks attempts are not published; the disclosed safety-review copy
+  is routed to the private inbox without account or IP information.
+- Stored letters are capped at 480 characters and custom thanks at 120 characters.
+- The integrated Portfolio endpoint source is `integrations/portfolio-api/letters.js`.
+
 ## Anonymous Mood-State Sync
 
 Mood coordinates are synced through the same-origin `/api/state` route:

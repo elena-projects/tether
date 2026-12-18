@@ -6,7 +6,7 @@ const FIREBASE_ID = /^[-_a-zA-Z0-9]{20}$/;
 const RETENTION_MS = 90 * 24 * 60 * 60 * 1000;
 const COMMENT_LIMIT = 12;
 const COMMENT_CAP = 60;
-const REPORT_REASONS = new Set(['abuse', 'privacy', 'sexual', 'dangerous', 'spam', 'other']);
+const REPORT_REASONS = new Set(['abuse', 'defamation', 'privacy', 'sexual', 'dangerous', 'spam', 'other']);
 let session = { token: '', expires: 0 };
 
 async function storeToken() {

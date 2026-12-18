@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 const env = {
   WALL_PROXY_SECRET: 'test-proxy', GEMINI_API_KEY: 'test-key', FIREBASE_API_KEY: 'firebase-key',
-  WALL_FIREBASE_EMAIL: 'test@example.test', WALL_FIREBASE_PASSWORD: 'test-password',
+  WALL_FIREBASE_EMAIL: 'test@example.test', WALL_FIREBASE_PASSWORD: 'test-password', INBOX_SECRET: 'private-inbox',
 };
 const json = (value, status = 200, headers = {}) => new Response(JSON.stringify(value), { status, headers: { 'Content-Type': 'application/json', ...headers } });
 
@@ -54,4 +54,39 @@ test('wall read is bounded to public entries and strips identifiers', async () =
   assert.equal(result.data.messages[0].text, 'Hello');
   assert.equal('senderId' in result.data.messages[0], false);
   assert.equal('targetId' in result.data.messages[0], false);
+});
+
+test('stranger letters require the private proxy and validate fixed actions', async () => {
+  const path = '../integrations/portfolio-api/letters.js';
+  assert.equal((await run(path, { method: 'POST', headers: {}, body: { action: 'receive', emotion: 'sad' } }, () => { throw new Error('network'); })).code, 403);
+  assert.equal((await run(path, { method: 'POST', headers: { 'x-tether-proxy': 'test-proxy', 'content-type': 'application/json' }, body: { action: 'unknown', emotion: 'sad' } }, () => { throw new Error('network'); })).code, 400);
+  assert.equal((await run(path, { method: 'POST', headers: { 'x-tether-proxy': 'test-proxy', 'content-type': 'application/json' }, body: { action: 'write', emotion: 'fake', text: 'hello' } }, () => { throw new Error('network'); })).code, 400);
+});
+
+test('safe stranger letters are moderated and stored without identity', async () => {
+  const path = '../integrations/portfolio-api/letters.js';
+  let stored;
+  const result = await run(path, { method: 'POST', headers: { 'x-tether-proxy': 'test-proxy', 'content-type': 'application/json' }, body: { action: 'write', emotion: 'sad', text: '你不必马上好起来。', language: 'zh' } }, async (url, options = {}) => {
+    if (url.includes('identitytoolkit')) return json({ idToken: 'token', expiresIn: 3600 });
+    if (url.includes('generativelanguage')) return json({ candidates: [{ content: { parts: [{ text: JSON.stringify({ isSafe: true, needsSupport: false, reason: '' }) }] } }] });
+    if (url.includes('/kindLetters/sad.json')) { stored = JSON.parse(options.body); return json({ name: '-Oletter0000000000000' }); }
+    throw new Error('unexpected network');
+  });
+  assert.equal(result.code, 200);
+  assert.deepEqual(Object.keys(stored).sort(), ['text', 'timestamp']);
+  assert.equal(stored.text, '你不必马上好起来。');
+});
+
+test('obviously unsafe letters fail closed and are routed to the private inbox', async () => {
+  const path = '../integrations/portfolio-api/letters.js';
+  let review;
+  const result = await run(path, { method: 'POST', headers: { 'x-tether-proxy': 'test-proxy', 'content-type': 'application/json' }, body: { action: 'write', emotion: 'sad', text: '加我微信，我们私下聊', language: 'zh' } }, async (url, options = {}) => {
+    if (url.includes('identitytoolkit')) return json({ idToken: 'token', expiresIn: 3600 });
+    if (url.includes('/feedback/private-inbox.json')) { review = JSON.parse(options.body); return json({ name: '-Oreview0000000000000' }); }
+    throw new Error('unexpected network');
+  });
+  assert.equal(result.code, 422);
+  assert.match(review.text, /Blocked anonymous letter/);
+  assert.match(review.text, /加我微信/);
+  assert.equal(review.tool, 'letter-review');
 });

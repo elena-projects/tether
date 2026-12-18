@@ -3,7 +3,7 @@ export { EMOTION_SPACES };
 export type EmotionId = keyof typeof EMOTION_SPACES;
 export interface EmotionNote { id: string; text: string; timestamp: number; encouragements: Record<string, number>; }
 export interface EmotionComment { id: string; text: string; timestamp: number; }
-export type ReportReason = 'abuse' | 'privacy' | 'sexual' | 'dangerous' | 'spam' | 'other';
+export type ReportReason = 'abuse' | 'defamation' | 'privacy' | 'sexual' | 'dangerous' | 'spam' | 'other';
 export interface ReportResult { ok: true; forwarded: boolean; }
 export class SpaceError extends Error {
   constructor(public code: string, public needsSupport = false) { super(code); }

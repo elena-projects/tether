@@ -43,20 +43,20 @@ const NeedChooser: React.FC<Props> = ({ language, state, onChoose, onAdjust, onO
     {
       id: 'understood',
       icon: <MessageCircleHeart size={21} />,
-      title: zh ? '感觉有人理解我' : 'Help me feel understood',
-      description: zh ? '去相似情绪的匿名空间里坐一会儿' : 'Sit in an anonymous space with similar feelings',
+      title: zh ? '收到一点理解' : 'Receive some understanding',
+      description: zh ? '收一封信，或看看有相似感受的人' : 'Receive a letter or read words from similar feelings',
     },
     {
       id: 'reflect',
       icon: <Sparkles size={21} />,
-      title: zh ? '听懂此刻的自己' : 'Help me understand this moment',
-      description: zh ? '先读一句对当前感受的温柔回应' : 'Read a gentle reflection on how this feels',
+      title: zh ? '了解这种情绪' : 'Understand this feeling',
+      description: zh ? '辨认它、理解它可能怎样影响你' : 'Name it and understand how it may affect you',
     },
     {
       id: 'kindness',
       icon: <HandHeart size={21} />,
-      title: zh ? '做一点温柔的事' : 'Do something kind',
-      description: zh ? '把善意送给别人，或找到合适的公益行动' : 'Offer kindness or find a suitable way to help',
+      title: zh ? '把一点温柔留给别人' : 'Leave some warmth for someone',
+      description: zh ? '写给陌生人，或找到合适的公益行动' : 'Write to a stranger or find a suitable way to help',
     },
   ];
 

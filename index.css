@@ -142,6 +142,12 @@ html[data-theme="day"] .app-header button:focus-visible {
 .wall-compose > div { display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-size: .75rem; }
 .wall-compose > div button { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; padding: .625rem 1rem; border-radius: 6px; background: var(--rose); color: #fffaf5; font-weight: 700; }
 .wall-compose > p { font-size: .8125rem; line-height: 1.6; color: var(--rose); }
+.wall-letter-link { width: 100%; display: flex; align-items: center; gap: .75rem; padding: .85rem; border: 1px solid rgb(var(--tint) / .18); border-radius: 7px; background: rgb(var(--tint) / .035); color: rgb(var(--tint)); text-align: left; }
+.wall-letter-link:hover, .wall-letter-link:focus-visible { border-color: var(--rose); background: rgb(var(--tint) / .07); }
+.wall-letter-link > svg { flex: 0 0 auto; color: var(--rose); }
+.wall-letter-link strong, .wall-letter-link small { display: block; }
+.wall-letter-link strong { font-size: .78rem; }
+.wall-letter-link small { margin-top: .2rem; font-size: .66rem; line-height: 1.5; opacity: .58; }
 .feedback-wall-link { border-color: rgb(var(--line) / .7); border-radius: 6px; background: rgb(var(--tint) / .035); }
 .feedback-wall-link:hover, .feedback-wall-link:focus-visible { border-color: var(--rose); background: rgb(var(--tint) / .07); }
 
@@ -180,6 +186,79 @@ html[data-theme="day"] .app-header button:focus-visible {
 .need-chooser > footer button:hover, .need-chooser > footer button:focus-visible { opacity: 1; }
 .need-chooser :focus-visible { outline: 2px solid var(--rose); outline-offset: 3px; }
 
+/* Emotion literacy: name the state, explain its likely effect, then offer one small
+   next step. It is intentionally framed as a possible reading, never a diagnosis. */
+.emotion-reflection { width: min(40rem, 100%); display: grid; gap: 1.25rem; padding-bottom: 2rem; }
+.emotion-reflection > header { display: grid; justify-items: center; gap: .45rem; text-align: center; }
+.emotion-reflection > header > span { width: 52px; height: 52px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid rgb(var(--tint) / .18); border-radius: 50%; color: var(--rose); background: rgb(var(--tint) / .05); }
+.emotion-reflection > header > p { font-size: .64rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; opacity: .5; }
+.emotion-reflection h2 { font-family: Georgia, "Noto Serif SC", serif; font-size: clamp(1.4rem, 4vw, 2rem); line-height: 1.45; }
+.emotion-reflection-body { display: grid; gap: .85rem; padding: clamp(1rem, 4vw, 1.6rem); border: 1px solid rgb(var(--tint) / .16); border-radius: 9px; background: rgb(var(--tint) / .035); }
+.emotion-reflection-body > p { font-family: Georgia, "Noto Serif SC", serif; font-size: 1rem; line-height: 1.9; }
+.emotion-reflection-body section { display: flex; align-items: flex-start; gap: .75rem; padding-top: .85rem; border-top: 1px solid rgb(var(--tint) / .12); }
+.emotion-reflection-body section > svg { flex: 0 0 auto; margin-top: .15rem; color: var(--rose); }
+.emotion-reflection-body h3 { font-size: .76rem; font-weight: 700; }
+.emotion-reflection-body section p { margin-top: .3rem; font-size: .76rem; line-height: 1.75; opacity: .7; }
+.emotion-reflection-note { font-size: .68rem; line-height: 1.65; text-align: center; opacity: .55; }
+.emotion-reflection > .space-primary { justify-self: center; }
+
+/* A separate letter space keeps longer, emotion-specific care distinct from the
+   short public wall. There is no account identity, private chat, or reply chain. */
+.letter-page { width: min(44rem, 100%); max-height: min(92vh, 52rem); display: flex; flex-direction: column; overflow: hidden; border: 1px solid rgb(var(--tint) / .16); border-radius: 10px; color: rgb(var(--tint)); box-shadow: 0 24px 80px rgb(20 15 12 / .35); }
+.letter-page > header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1.2rem; border-bottom: 1px solid rgb(var(--tint) / .13); }
+.letter-page > header > div { display: flex; align-items: center; gap: .75rem; }
+.letter-page > header > div > span { width: 42px; height: 42px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: rgb(var(--tint) / .075); color: var(--rose); }
+.letter-page > header p { font-size: .58rem; letter-spacing: .2em; opacity: .48; }
+.letter-page > header h2 { margin-top: .1rem; font-family: Georgia, "Noto Serif SC", serif; font-size: 1.2rem; }
+.letter-page > header > button { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+.letter-scroll { overflow-y: auto; display: grid; gap: 1rem; padding: clamp(1rem, 4vw, 1.5rem); }
+.letter-intro { display: grid; justify-items: center; gap: .75rem; padding: 1.5rem 0 .5rem; text-align: center; }
+.letter-intro > span { width: 54px; height: 54px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: rgb(var(--tint) / .07); color: var(--rose); }
+.letter-intro h3 { max-width: 32rem; font-family: Georgia, "Noto Serif SC", serif; font-size: clamp(1.3rem, 4vw, 1.8rem); line-height: 1.55; }
+.letter-intro p { max-width: 30rem; font-size: .74rem; line-height: 1.7; opacity: .62; }
+.letter-paths { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+.letter-paths button { min-height: 9rem; display: grid; justify-items: start; align-content: center; gap: .35rem; padding: 1rem; border: 1px solid rgb(var(--tint) / .17); border-radius: 8px; background: rgb(var(--tint) / .03); text-align: left; }
+.letter-paths button:hover, .letter-paths button:focus-visible { border-color: var(--rose); background: rgb(var(--tint) / .07); }
+.letter-paths button > span { color: var(--rose); }
+.letter-paths strong { font-size: .86rem; }
+.letter-paths small { font-size: .7rem; line-height: 1.55; opacity: .6; }
+.letter-kindness-link { justify-self: center; min-height: 44px; font-size: .7rem; text-decoration: underline; text-underline-offset: 3px; opacity: .62; }
+.letter-emotion { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .7rem .8rem; border: 1px solid rgb(var(--tint) / .15); border-radius: 7px; font-size: .74rem; }
+.letter-emotion select { min-height: 40px; padding: .4rem 2rem .4rem .6rem; border: 1px solid rgb(var(--tint) / .2); border-radius: 5px; background: var(--bg-base); }
+.letter-receive, .letter-compose, .letter-sent { display: grid; gap: 1rem; }
+.letter-receive > .space-quiet { display: flex; align-items: center; justify-content: center; gap: .5rem; }
+.letter-paper { min-height: 18rem; display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; padding: clamp(1.25rem, 5vw, 2.2rem); border: 1px solid rgb(var(--tint) / .15); border-radius: 4px; background: color-mix(in srgb, var(--card) 88%, white 12%); box-shadow: 0 10px 35px rgb(20 15 12 / .12); }
+.letter-paper > p { white-space: pre-wrap; font-family: Georgia, "Noto Serif SC", serif; font-size: 1rem; line-height: 2; }
+.letter-paper footer { font-size: .66rem; text-align: right; opacity: .52; }
+.letter-thanks { display: grid; gap: .75rem; padding: .9rem; border: 1px solid rgb(var(--tint) / .14); border-radius: 7px; }
+.letter-thanks > button, .letter-thanks label button { min-height: 42px; display: inline-flex; align-items: center; justify-content: center; gap: .45rem; padding: .55rem .75rem; border: 1px solid var(--rose); border-radius: 6px; color: var(--rose); font-size: .72rem; font-weight: 700; }
+.letter-thanks label { display: grid; gap: .45rem; }
+.letter-thanks label > span { font-size: .7rem; opacity: .65; }
+.letter-thanks textarea, .letter-compose textarea { width: 100%; resize: vertical; padding: .85rem; border: 1px solid rgb(var(--tint) / .2); border-radius: 6px; background: rgb(var(--tint) / .025); font-size: 1rem; line-height: 1.75; }
+.letter-thanks label button { justify-self: end; background: var(--rose); color: #fffaf5; }
+.letter-success { display: flex; align-items: center; justify-content: center; gap: .5rem; color: var(--rose); font-size: .75rem; }
+.letter-report { font-size: .68rem; opacity: .72; }
+.letter-report summary { display: flex; align-items: center; gap: .35rem; cursor: pointer; }
+.letter-report form { display: grid; gap: .6rem; margin-top: .7rem; padding: .8rem; border: 1px solid rgb(var(--tint) / .14); border-radius: 6px; }
+.letter-report label { display: grid; gap: .4rem; }
+.letter-report select { min-height: 42px; padding: .5rem; border: 1px solid rgb(var(--tint) / .2); border-radius: 5px; background: var(--bg-base); }
+.letter-report button { justify-self: start; min-height: 40px; padding: .5rem .7rem; border-radius: 5px; background: var(--rose); color: #fffaf5; font-weight: 700; }
+.letter-compose > label { font-family: Georgia, "Noto Serif SC", serif; font-size: 1.15rem; }
+.letter-compose > p { font-size: .75rem; line-height: 1.7; opacity: .65; }
+.letter-compose > div { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: .8rem; font-size: .68rem; }
+.letter-compose > div small { line-height: 1.6; opacity: .58; }
+.letter-compose > .space-primary { justify-self: end; }
+.letter-sent { justify-items: center; padding: 3rem 1rem; text-align: center; }
+.letter-sent > svg { color: var(--rose); }
+.letter-sent h3 { font-family: Georgia, "Noto Serif SC", serif; font-size: 1.35rem; }
+.letter-sent p { font-size: .72rem; opacity: .6; }
+.space-letter-invite { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .75rem; padding: .85rem; border: 1px solid rgb(var(--tint) / .16); border-radius: 8px; background: rgb(var(--tint) / .035); }
+.space-letter-invite > svg { color: var(--rose); }
+.space-letter-invite strong { font-size: .76rem; }
+.space-letter-invite p { margin-top: .25rem; font-size: .68rem; line-height: 1.5; opacity: .6; }
+.space-letter-invite button { min-height: 40px; padding: .5rem .7rem; border: 1px solid var(--rose); border-radius: 5px; color: var(--rose); font-size: .7rem; font-weight: 700; }
+.space-letter-secondary { justify-self: center; min-height: 44px; display: inline-flex; align-items: center; gap: .4rem; font-size: .7rem; text-decoration: underline; text-underline-offset: 3px; opacity: .65; }
+
 @media (max-width: 640px) {
   .need-chooser { gap: .8rem; padding-top: 0; }
   .need-chooser > header { gap: .35rem; margin-bottom: 0; }
@@ -191,6 +270,12 @@ html[data-theme="day"] .app-header button:focus-visible {
   .need-choice-copy strong { font-size: .84rem; }
   .need-choice-copy small { font-size: .68rem; }
   .need-unsure { min-height: 56px; }
+  .letter-page { height: 100%; max-height: none; border-radius: 0; }
+  .letter-paths { grid-template-columns: 1fr; }
+  .letter-paths button { min-height: 6.5rem; }
+  .letter-paper { min-height: 15rem; }
+  .space-letter-invite { grid-template-columns: auto minmax(0, 1fr); }
+  .space-letter-invite button { grid-column: 1 / -1; width: 100%; }
 }
 
 /* Private visual expression: compact tools around a deliberately spacious canvas. */

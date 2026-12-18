@@ -21,6 +21,8 @@ import EmotionSpaces from './components/EmotionSpaces';
 import PassKindnessForward from './components/PassKindnessForward';
 import InstallPrompt from './components/InstallPrompt';
 import NeedChooser, { NeedChoice } from './components/NeedChooser';
+import LetterExchange from './components/LetterExchange';
+import EmotionReflection from './components/EmotionReflection';
 import type { ResetTool } from './components/ResetKit';
 import { Send, Heart, ShieldAlert, Loader2, BookOpen, Users, MessagesSquare, Volume2, VolumeX, Radio, Globe, ArrowLeft, ArrowRight, Sun, Moon, LogOut, LifeBuoy, HandHeart } from 'lucide-react';
 
@@ -71,6 +73,7 @@ export default function App() {
   const [kitInitialTool, setKitInitialTool] = useState<ResetTool>('menu');
   const [showWall, setShowWall] = useState(false);       // always-on "kind words" wall
   const [showKindness, setShowKindness] = useState(false); // verified external ways to support mental health work
+  const [letterMode, setLetterMode] = useState<'home' | 'receive' | 'write' | null>(null);
   // Post-login flow: 'welcome' (a calm "remember you" screen) → 'main' (the dashboard).
   const [phase, setPhase] = useState<'welcome' | 'main'>('welcome');
   // Within the main phase, a gentle 3-step ritual instead of one dense dashboard.
@@ -505,9 +508,9 @@ export default function App() {
     try { (window as any).gtag?.('event', 'tether_need_chooser_used'); } catch {}
     if (choice === 'calm') return openKit('menu');
     if (choice === 'express') return openKit('visual');
-    if (choice === 'understood') return setStep('respond');
+    if (choice === 'understood') return setLetterMode('receive');
     if (choice === 'reflect' || choice === 'unsure') return setStep('reflect');
-    if (choice === 'kindness') return setShowKindness(true);
+    if (choice === 'kindness') return setLetterMode('write');
   };
 
   const theme = {
@@ -577,10 +580,13 @@ export default function App() {
           onClose={() => setShowWall(false)}
           myUid={currentUser?.uid}
           onSend={handleWallSend}
+          onOpenLetters={() => { setShowWall(false); setLetterMode('home'); }}
         />
       )}
 
       {showKindness && <PassKindnessForward language={language} onClose={() => setShowKindness(false)} />}
+
+      {letterMode && <LetterExchange language={language} state={state} initialMode={letterMode} onClose={() => setLetterMode(null)} onOpenKindness={() => { setLetterMode(null); setShowKindness(true); }} onNeedHelp={() => { setLetterMode(null); setShowSafety(true); }} />}
 
       {showKit && (
         <ResetKit
@@ -600,7 +606,7 @@ export default function App() {
       />
 
       <div 
-        inert={showLanding || phase === 'welcome' || showSafety || showWall || showKit || showKindness || showHistory}
+        inert={showLanding || phase === 'welcome' || showSafety || showWall || showKit || showKindness || !!letterMode || showHistory}
         className={`app-shell relative min-h-screen w-full transition-[background-color] duration-500 ease-linear flex flex-col items-center ${theme.text} font-mono selection:bg-white/30`}
         style={{ backgroundColor: bgColor }}
       >
@@ -733,22 +739,11 @@ export default function App() {
           )}
 
           {/* ===== STEP 1.5 — REFLECT (a gentle "I see you" moment) ===== */}
-          {step === 'reflect' && (
-          <div className="w-full max-w-md flex flex-col items-center text-center gap-9 py-6 animate-in fade-in duration-700">
-            <div className="relative scale-90 filter drop-shadow-[0_0_15px_rgba(255,255,255,0.12)]">
-              <OrbCanvas state={state} isHealing={isHealing} isPulsing={isPulsing} />
-            </div>
-            <p className="text-lg md:text-xl font-serif italic opacity-90 leading-relaxed">{reflection}</p>
-            <button onClick={() => setStep('respond')} className="group flex items-center gap-3 px-8 py-3 rounded-full text-sm tracking-widest border border-white/25 hover:bg-white/5 transition-all">
-              <span>{zh ? '嗯，继续' : 'Okay, continue'}</span>
-              <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
-            </button>
-          </div>
-          )}
+          {step === 'reflect' && <EmotionReflection language={language} state={state} onBack={() => setStep('choose')} onContinue={() => setStep('choose')} />}
 
           {/* Emotion spaces belong to a moment, not to an account or a role. */}
           {step === 'respond' && (
-            <EmotionSpaces language={language} state={state} onAdjust={() => setStep('checkin')} onRest={() => setStep('close')} onNeedHelp={() => setShowSafety(true)} />
+            <EmotionSpaces language={language} state={state} onAdjust={() => setStep('checkin')} onRest={() => setStep('close')} onNeedHelp={() => setShowSafety(true)} onOpenLetters={mode => setLetterMode(mode)} />
           )}
 
           {/* ===== STEP 3 — CLOSE (breathe + thanks) ===== */}
@@ -786,7 +781,7 @@ export default function App() {
           onOpenWall={() => setShowWall(true)}
         />
       )}
-      <InstallPrompt zh={zh} canShow={!showLanding && phase === 'main' && !showSafety && !showWall && !showKit && !showKindness && !showHistory} />
+      <InstallPrompt zh={zh} canShow={!showLanding && phase === 'main' && !showSafety && !showWall && !showKit && !showKindness && !letterMode && !showHistory} />
     </>
   );
 }

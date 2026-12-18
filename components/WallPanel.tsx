@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { X, Heart, Loader2, MessageCircle, MessagesSquare, Send } from 'lucide-react';
+import { X, Heart, Loader2, MessageCircle, MessagesSquare, Send, BookHeart } from 'lucide-react';
 import { Language, Message } from '../types';
 
 interface Props {
@@ -12,11 +12,12 @@ interface Props {
   myUid?: string;                          // so we never offer to write to ourselves
   onConfide?: (msg: Message) => void;      // reach the person whose words landed for you
   onSend?: (text: string) => Promise<void>;
+  onOpenLetters?: () => void;
 }
 
 // The "wall" — always reachable from the header, so anyone can read the kind words
 // others have written (and add a heart), whatever mood they're in.
-const WallPanel: React.FC<Props> = ({ messages, votedIds, onVote, loading, language, onClose, myUid, onConfide, onSend }) => {
+const WallPanel: React.FC<Props> = ({ messages, votedIds, onVote, loading, language, onClose, myUid, onConfide, onSend, onOpenLetters }) => {
   const zh = language === 'zh';
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
@@ -56,6 +57,7 @@ const WallPanel: React.FC<Props> = ({ messages, votedIds, onVote, loading, langu
         </div>
 
         <div className="overflow-y-auto no-scrollbar p-5 space-y-3">
+          {onOpenLetters && <button type="button" className="wall-letter-link" onClick={onOpenLetters}><BookHeart size={18} /><span><strong>{zh ? '想写一封更完整的信？' : 'Want to write a fuller letter?'}</strong><small>{zh ? '把它留给正在经历某种情绪的陌生人' : 'Leave it for a stranger experiencing a particular feeling'}</small></span></button>}
           {onSend && (
             <form className="wall-compose" onSubmit={submit}>
               <label htmlFor="wall-message">{zh ? '写给来到这里的人' : 'Write to someone who comes here'}</label>
