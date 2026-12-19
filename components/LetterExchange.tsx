@@ -39,6 +39,7 @@ export default function LetterExchange({ language, state, initialMode = 'home', 
   const [emotion, setEmotion] = useState<EmotionId>(suggestedEmotion(state));
   const [letter, setLetter] = useState<KindLetter | null>(null);
   const [loading, setLoading] = useState(false);
+  const [searched, setSearched] = useState(false);
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
@@ -57,10 +58,10 @@ export default function LetterExchange({ language, state, initialMode = 'home', 
   }, [onClose]);
 
   const getLetter = async () => {
-    setLoading(true); setError(''); setLetter(null); setThanked(false); setThanks(''); setReported(false); setReportReason('');
+    setLoading(true); setSearched(false); setError(''); setLetter(null); setThanked(false); setThanks(''); setReported(false); setReportReason('');
     try { setLetter((await receiveLetter(emotion)).letter); }
     catch (err) { setError(errorCopy(err, zh)); }
-    finally { setLoading(false); }
+    finally { setLoading(false); setSearched(true); }
   };
   const submitLetter = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -100,11 +101,12 @@ export default function LetterExchange({ language, state, initialMode = 'home', 
           <button type="button" className="letter-kindness-link" onClick={onOpenKindness}>{zh ? '想用其他方式传递善意？先做一个简短问卷' : 'Prefer another way to help? Take the short questionnaire'}</button>
         </>}
 
-        {(mode === 'receive' || mode === 'write') && <label className="letter-emotion"><span>{mode === 'receive' ? (zh ? '此刻更接近' : 'Closest right now') : (zh ? '这封信想写给' : 'Write this letter for')}</span><select value={emotion} onChange={event => { setEmotion(event.target.value as EmotionId); setLetter(null); setError(''); setSent(false); }}>{(Object.keys(EMOTION_SPACES) as EmotionId[]).map(id => <option value={id} key={id}>{EMOTION_SPACES[id].label[language]}</option>)}</select></label>}
+        {(mode === 'receive' || mode === 'write') && <label className="letter-emotion"><span>{mode === 'receive' ? (zh ? '此刻更接近' : 'Closest right now') : (zh ? '这封信想写给' : 'Write this letter for')}</span><select value={emotion} onChange={event => { setEmotion(event.target.value as EmotionId); setLetter(null); setSearched(false); setError(''); setSent(false); }}>{(Object.keys(EMOTION_SPACES) as EmotionId[]).map(id => <option value={id} key={id}>{EMOTION_SPACES[id].label[language]}</option>)}</select></label>}
 
         {mode === 'receive' && <div className="letter-receive">
-          {!letter && !loading && !error && <button type="button" className="space-primary" onClick={() => void getLetter()}>{zh ? '为此刻取一封信' : 'Find a letter for this moment'}</button>}
+          {!letter && !loading && !error && !searched && <button type="button" className="space-primary" onClick={() => void getLetter()}>{zh ? '为此刻取一封信' : 'Find a letter for this moment'}</button>}
           {loading && <p role="status" className="space-quiet"><Loader2 size={18} className="animate-spin" />{zh ? '正在轻轻打开一封信…' : 'Opening a letter…'}</p>}
+          {!letter && !loading && !error && searched && <div className="letter-empty"><BookHeart size={22} /><h3>{zh ? '这里还在等第一封信。' : 'This space is still waiting for its first letter.'}</h3><p>{zh ? '没有读到，不是因为你的感受不重要。你可以换一种情绪看看，也可以为后来的人写下第一封。' : 'Finding no letter does not make your feeling less important. Try another feeling, or leave the first letter for someone who comes later.'}</p><button type="button" onClick={() => { setMode('write'); setSearched(false); }}>{zh ? '写下第一封信' : 'Write the first letter'}</button></div>}
           {letter && <article className="letter-paper"><p>{letter.text}</p><footer>{zh ? '写给正在经历「' + EMOTION_SPACES[letter.emotion].label.zh + '」的你' : 'For someone feeling ' + EMOTION_SPACES[letter.emotion].label.en.toLowerCase()}</footer></article>}
           {letter && !thanked && <div className="letter-thanks"><button type="button" onClick={() => void sendThanks(zh ? '谢谢你写下这些。' : 'Thank you for writing this.')} disabled={sending}><Heart size={15} />{zh ? '谢谢你写下这些' : 'Thank you for writing this'}</button><label><span>{zh ? '也可以多说一句感谢' : 'Or add your own thanks'}</span><textarea rows={2} maxLength={120} value={thanks} onChange={event => setThanks(event.target.value)} placeholder={zh ? '例如：这封信让我觉得没有那么孤单。' : 'For example: This made me feel less alone.'} /><button type="button" onClick={() => void sendThanks(thanks.trim())} disabled={!thanks.trim() || sending}><Send size={14} />{zh ? '匿名送出' : 'Send anonymously'}</button></label></div>}
           {thanked && <p role="status" className="letter-success"><Check size={17} />{zh ? '你的感谢已经送到了。' : 'Your thanks was sent.'}</p>}

@@ -227,6 +227,11 @@ html[data-theme="day"] .app-header button:focus-visible {
 .letter-emotion select { min-height: 40px; padding: .4rem 2rem .4rem .6rem; border: 1px solid rgb(var(--tint) / .2); border-radius: 5px; background: var(--bg-base); }
 .letter-receive, .letter-compose, .letter-sent { display: grid; gap: 1rem; }
 .letter-receive > .space-quiet { display: flex; align-items: center; justify-content: center; gap: .5rem; }
+.letter-empty { display: grid; justify-items: center; gap: .65rem; padding: 2rem 1rem; border: 1px dashed rgb(var(--tint) / .2); border-radius: 7px; text-align: center; }
+.letter-empty > svg { color: var(--rose); }
+.letter-empty h3 { font-family: Georgia, "Noto Serif SC", serif; font-size: 1.05rem; }
+.letter-empty p { max-width: 28rem; font-size: .72rem; line-height: 1.7; opacity: .62; }
+.letter-empty button { min-height: 42px; padding: .55rem .8rem; border: 1px solid var(--rose); border-radius: 6px; color: var(--rose); font-size: .72rem; font-weight: 700; }
 .letter-paper { min-height: 18rem; display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; padding: clamp(1.25rem, 5vw, 2.2rem); border: 1px solid rgb(var(--tint) / .15); border-radius: 4px; background: color-mix(in srgb, var(--card) 88%, white 12%); box-shadow: 0 10px 35px rgb(20 15 12 / .12); }
 .letter-paper > p { white-space: pre-wrap; font-family: Georgia, "Noto Serif SC", serif; font-size: 1rem; line-height: 2; }
 .letter-paper footer { font-size: .66rem; text-align: right; opacity: .52; }
