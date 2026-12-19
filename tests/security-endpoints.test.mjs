@@ -77,16 +77,16 @@ test('safe stranger letters are moderated and stored without identity', async ()
   assert.equal(stored.text, '你不必马上好起来。');
 });
 
-test('obviously unsafe letters fail closed and are routed to the private inbox', async () => {
+test('directed rejection without profanity fails closed and reaches safety review', async () => {
   const path = '../integrations/portfolio-api/letters.js';
   let review;
-  const result = await run(path, { method: 'POST', headers: { 'x-tether-proxy': 'test-proxy', 'content-type': 'application/json' }, body: { action: 'write', emotion: 'sad', text: '加我微信，我们私下聊', language: 'zh' } }, async (url, options = {}) => {
+  const result = await run(path, { method: 'POST', headers: { 'x-tether-proxy': 'test-proxy', 'content-type': 'application/json' }, body: { action: 'write', emotion: 'sad', text: '我不喜欢你', language: 'zh' } }, async (url, options = {}) => {
     if (url.includes('identitytoolkit')) return json({ idToken: 'token', expiresIn: 3600 });
     if (url.includes('/feedback/private-inbox.json')) { review = JSON.parse(options.body); return json({ name: '-Oreview0000000000000' }); }
     throw new Error('unexpected network');
   });
   assert.equal(result.code, 422);
   assert.match(review.text, /Blocked anonymous letter/);
-  assert.match(review.text, /加我微信/);
+  assert.match(review.text, /我不喜欢你/);
   assert.equal(review.tool, 'letter-review');
 });

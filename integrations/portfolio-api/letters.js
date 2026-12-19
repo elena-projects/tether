@@ -21,11 +21,11 @@ async function storeToken() {
   return session.token;
 }
 
-const localBlock = text => /(https?:\/\/|www\.|\b(?:discord|telegram|snapchat|instagram|wechat|whatsapp)\b|微信|加我|私信|手机号|电话号码|邮箱|二维码|\bqq\b|傻\s*逼|贱\s*人|废\s*物|滚\s*开|去\s*死|操\s*你|妈\s*的|fuck\s+you|kill\s+yourself|\b(?:idiot|bitch|slut|whore)\b)/i.test(text.toLowerCase().replace(/\s+/g, ' '));
+const localBlock = text => /(https?:\/\/|www\.|\b(?:discord|telegram|snapchat|instagram|wechat|whatsapp)\b|微信|加我|私信|手机号|电话号码|邮箱|二维码|\bqq\b|傻\s*逼|贱\s*人|废\s*物|滚\s*开|去\s*死|操\s*你|妈\s*的|我?不\s*喜欢\s*你|我?讨\s*厌\s*你|我?恨\s*你|离\s*我\s*远\s*点|闭\s*嘴|fuck\s+you|kill\s+yourself|i\s+(?:do\s*not|don't)\s+like\s+you|i\s+hate\s+you|shut\s+up|go\s+away|\b(?:idiot|bitch|slut|whore|loser|worthless)\b)/i.test(text.toLowerCase().replace(/\s+/g, ' '));
 
 async function moderate(text, kind, language) {
   const rules = kind === 'letter'
-    ? 'ALLOW only a warm, nonjudgmental letter to an anonymous person experiencing an emotion. BLOCK attacks, hate, sexual or romantic content, diagnoses, medical/legal advice, pressure to cheer up, dangerous instructions, self-harm encouragement, allegations or rumors, contact/identity details, requests to meet or move platforms, spam, and manipulative or ambiguous content.'
+    ? 'ALLOW only a warm, nonjudgmental letter to an anonymous person experiencing an emotion. BLOCK any statement of dislike, rejection, contempt, dismissal, or hostility directed at the reader, even without profanity (for example: "I do not like you"). Also BLOCK attacks, hate, sexual or romantic content, diagnoses, medical/legal advice, pressure to cheer up, dangerous instructions, self-harm encouragement, allegations or rumors, contact/identity details, requests to meet or move platforms, spam, and manipulative or ambiguous content.'
     : 'ALLOW only clearly kind, relevant gratitude for a supportive anonymous letter. BLOCK criticism, attacks, sarcasm, sexual or romantic content, diagnoses, advice, allegations, contact/identity details, requests to meet or move platforms, spam, self-harm content, and ambiguous content.';
   const prompt = 'You are a strict safety filter for a public teen emotion-support app. ' + rules
     + '\nIf the writer expresses their own active suicidal intent, self-harm intent, or imminent danger, set needsSupport=true and isSafe=false.'
