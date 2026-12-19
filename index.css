@@ -195,10 +195,18 @@ html[data-theme="day"] .app-header button:focus-visible {
 .emotion-reflection h2 { font-family: Georgia, "Noto Serif SC", serif; font-size: clamp(1.4rem, 4vw, 2rem); line-height: 1.45; }
 .emotion-reflection-body { display: grid; gap: .85rem; padding: clamp(1rem, 4vw, 1.6rem); border: 1px solid rgb(var(--tint) / .16); border-radius: 9px; background: rgb(var(--tint) / .035); }
 .emotion-reflection-body > p { font-family: Georgia, "Noto Serif SC", serif; font-size: 1rem; line-height: 1.9; }
+.emotion-facing-statement { margin: 0; padding: .95rem 1rem; border-left: 3px solid var(--rose); background: rgb(var(--tint) / .045); font-family: Georgia, "Noto Serif SC", serif; font-size: clamp(1.05rem, 3vw, 1.25rem); line-height: 1.7; }
 .emotion-reflection-body section { display: flex; align-items: flex-start; gap: .75rem; padding-top: .85rem; border-top: 1px solid rgb(var(--tint) / .12); }
 .emotion-reflection-body section > svg { flex: 0 0 auto; margin-top: .15rem; color: var(--rose); }
 .emotion-reflection-body h3 { font-size: .76rem; font-weight: 700; }
 .emotion-reflection-body section p { margin-top: .3rem; font-size: .76rem; line-height: 1.75; opacity: .7; }
+.emotion-responsibility > div { width: 100%; }
+.emotion-responsibility-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .65rem; margin-top: .55rem; }
+.emotion-responsibility-grid p { margin: 0 !important; padding: .75rem; border: 1px solid rgb(var(--tint) / .12); border-radius: 7px; background: rgb(var(--tint) / .025); }
+.emotion-responsibility-grid strong { display: block; margin-bottom: .25rem; color: var(--rose); font-size: .68rem; }
+.emotion-takeaway { padding: 1rem; border: 1px solid color-mix(in srgb, var(--rose) 42%, transparent); border-radius: 8px; background: color-mix(in srgb, var(--rose) 7%, transparent); text-align: center; }
+.emotion-takeaway small { display: block; margin-bottom: .4rem; font-size: .62rem; letter-spacing: .08em; opacity: .58; }
+.emotion-takeaway p { font-family: Georgia, "Noto Serif SC", serif; font-size: .92rem; line-height: 1.75; }
 .emotion-reflection-note { font-size: .68rem; line-height: 1.65; text-align: center; opacity: .55; }
 .emotion-reflection > .space-primary { justify-self: center; }
 .emotion-reflection-flow > header small { max-width: 30rem; font-size: .72rem; line-height: 1.6; opacity: .58; }
@@ -223,6 +231,7 @@ html[data-theme="day"] .app-header button:focus-visible {
   .emotion-reflection { gap: 1rem; }
   .emotion-option-grid { grid-template-columns: 1fr; gap: .5rem; }
   .emotion-option-grid > button { min-height: 52px; }
+  .emotion-responsibility-grid { grid-template-columns: 1fr; }
   .emotion-reflection-actions { display: grid; width: 100%; }
   .emotion-reflection-actions > button { width: 100%; }
 }
