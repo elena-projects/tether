@@ -216,6 +216,13 @@ html[data-theme="day"] .app-header button:focus-visible {
 .emotion-exercise button:disabled { cursor: not-allowed; opacity: .38; }
 .emotion-exercise button.is-done { color: var(--rose); border-color: var(--rose); background: color-mix(in srgb, var(--rose) 8%, transparent); }
 .emotion-exercise small { display: block; margin-top: .45rem; font-size: .62rem; opacity: .48; }
+.emotion-save-panel { display: grid; gap: .55rem; padding: .85rem; border: 1px solid rgb(var(--tint) / .14); border-radius: 8px; background: rgb(var(--tint) / .025); }
+.emotion-save-panel > div { display: flex; flex-wrap: wrap; gap: .55rem; }
+.emotion-save-panel button { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: .45rem; padding: .65rem .85rem; border: 1px solid rgb(var(--tint) / .2); border-radius: 999px; font-size: .7rem; }
+.emotion-save-panel button:hover, .emotion-save-panel button:focus-visible { border-color: var(--rose); background: rgb(var(--tint) / .05); }
+.emotion-save-panel button:disabled { opacity: .55; cursor: default; }
+.emotion-save-panel p { font-size: .62rem; line-height: 1.55; opacity: .5; }
+.emotion-save-panel p.is-error { color: #b94d3f; opacity: 1; }
 .emotion-takeaway { padding: 1rem; border: 1px solid color-mix(in srgb, var(--rose) 42%, transparent); border-radius: 8px; background: color-mix(in srgb, var(--rose) 7%, transparent); text-align: center; }
 .emotion-takeaway small { display: block; margin-bottom: .4rem; font-size: .62rem; letter-spacing: .08em; opacity: .58; }
 .emotion-takeaway p { font-family: Georgia, "Noto Serif SC", serif; font-size: .92rem; line-height: 1.75; }
@@ -244,9 +251,22 @@ html[data-theme="day"] .app-header button:focus-visible {
   .emotion-option-grid { grid-template-columns: 1fr; gap: .5rem; }
   .emotion-option-grid > button { min-height: 52px; }
   .emotion-responsibility-grid { grid-template-columns: 1fr; }
+  .emotion-save-panel > div, .emotion-save-panel button { width: 100%; }
   .emotion-reflection-actions { display: grid; width: 100%; }
   .emotion-reflection-actions > button { width: 100%; }
 }
+
+.reset-reflection-notes { display: grid; gap: .55rem; padding: .85rem; border: 1px solid rgb(var(--tint) / .1); border-radius: 1rem; background: rgb(var(--tint) / .035); }
+.reset-reflection-notes > p { padding: 0 .15rem; font-size: .68rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; opacity: .48; }
+.reset-reflection-notes > div { display: grid; gap: .45rem; }
+.reset-reflection-notes article { display: flex; align-items: flex-start; gap: .65rem; padding: .7rem; border-radius: .7rem; background: rgb(var(--tint) / .035); }
+.reset-reflection-notes article > div { min-width: 0; flex: 1; }
+.reset-reflection-notes small, .reset-reflection-notes strong, .reset-reflection-notes article p { display: block; }
+.reset-reflection-notes small { margin-bottom: .2rem; font-size: .58rem; opacity: .38; }
+.reset-reflection-notes strong { font-family: Georgia, "Noto Serif SC", serif; font-size: .75rem; line-height: 1.5; }
+.reset-reflection-notes article p { margin-top: .25rem; font-size: .68rem; line-height: 1.55; opacity: .62; white-space: pre-wrap; overflow-wrap: anywhere; }
+.reset-reflection-notes article button { width: 36px; height: 36px; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; opacity: .4; }
+.reset-reflection-notes article button:hover, .reset-reflection-notes article button:focus-visible { color: var(--rose); background: rgb(var(--tint) / .06); opacity: 1; }
 
 /* A separate letter space keeps longer, emotion-specific care distinct from the
    short public wall. There is no account identity, private chat, or reply chain. */

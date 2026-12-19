@@ -739,7 +739,7 @@ export default function App() {
           )}
 
           {/* ===== STEP 1.5 — REFLECT (a gentle "I see you" moment) ===== */}
-          {step === 'reflect' && <EmotionReflection language={language} state={state} onBack={() => setStep('choose')} onContinue={() => setStep('choose')} onChooseSupport={handleNeedChoice} />}
+          {step === 'reflect' && <EmotionReflection language={language} state={state} onBack={() => setStep('choose')} onContinue={() => setStep('choose')} onChooseSupport={handleNeedChoice} canSaveToDevice={Boolean(currentUser)} onSaved={() => setJourneyVersion(version => version + 1)} />}
 
           {/* Emotion spaces belong to a moment, not to an account or a role. */}
           {step === 'respond' && (

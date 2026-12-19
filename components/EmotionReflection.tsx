@@ -1,6 +1,8 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, Brain, Check, Heart, Lightbulb, RotateCcw, Scale } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Brain, Check, Download, Heart, Lightbulb, RotateCcw, Save, Scale } from 'lucide-react';
 import { Language, TetherState } from '../types';
+import { appendReflectionNote } from '../services/reflectionNotes';
+import { downloadReflectionCard } from '../services/reflectionCard';
 
 interface Props {
   language: Language;
@@ -8,6 +10,8 @@ interface Props {
   onBack: () => void;
   onContinue: () => void;
   onChooseSupport: (choice: 'calm' | 'express' | 'understood') => void;
+  canSaveToDevice: boolean;
+  onSaved?: () => void;
 }
 
 type Stage = 'emotion' | 'source' | 'need' | 'result';
@@ -193,7 +197,7 @@ const needReading: Record<NeedId, Localized> = {
 
 const stageIndex: Record<Stage, number> = { emotion: 0, source: 1, need: 2, result: 3 };
 
-export default function EmotionReflection({ language, state, onBack, onContinue, onChooseSupport }: Props) {
+export default function EmotionReflection({ language, state, onBack, onContinue, onChooseSupport, canSaveToDevice, onSaved }: Props) {
   const zh = language === 'zh';
   const [stage, setStage] = useState<Stage>('emotion');
   const [emotions, setEmotions] = useState<string[]>([]);
@@ -201,6 +205,9 @@ export default function EmotionReflection({ language, state, onBack, onContinue,
   const [need, setNeed] = useState<NeedId | null>(null);
   const [exerciseText, setExerciseText] = useState('');
   const [exerciseDone, setExerciseDone] = useState(false);
+  const [savedToDevice, setSavedToDevice] = useState(false);
+  const [downloadState, setDownloadState] = useState<'idle' | 'working' | 'done' | 'error'>('idle');
+  const [saveError, setSaveError] = useState('');
   const positive = state.valence > 60;
   const emotionOptions = useMemo(() => emotionSetFor(state), [state]);
 
@@ -217,7 +224,7 @@ export default function EmotionReflection({ language, state, onBack, onContinue,
     if (stage === 'emotion') return onBack();
     setStage(current => current === 'result' ? 'need' : current === 'need' ? 'source' : 'emotion');
   };
-  const restart = () => { setEmotions([]); setSource(null); setNeed(null); setExerciseText(''); setExerciseDone(false); setStage('emotion'); };
+  const restart = () => { setEmotions([]); setSource(null); setNeed(null); setExerciseText(''); setExerciseDone(false); setSavedToDevice(false); setDownloadState('idle'); setSaveError(''); setStage('emotion'); };
   const skip = () => {
     if (stage === 'emotion') setEmotions([]);
     if (stage === 'source') setSource(null);
@@ -240,6 +247,29 @@ export default function EmotionReflection({ language, state, onBack, onContinue,
     const feelingStatement = selectedEmotionLabels.length && !hardToName
       ? (zh ? `我现在感到${selectedEmotionLabels.join('、')}。` : `Right now I feel ${selectedEmotionLabels.join(' and ').toLowerCase()}.`)
       : (zh ? '我现在有一种还说不清的感受。' : 'Right now I have a feeling I cannot quite name.');
+    const takeaway = positive
+      ? (zh ? '我不需要抓住快乐，只需要记住什么在支持我。' : 'I do not need to hold onto happiness; I only need to remember what supports me.')
+      : responsibility.closing[language];
+    const saveToDevice = () => {
+      setSaveError('');
+      const saved = appendReflectionNote({
+        id: Date.now(), timestamp: Date.now(), feeling: feelingStatement,
+        exerciseTitle: exercise.title[language], text: exerciseText.trim(), takeaway,
+        valence: state.valence, arousal: state.arousal,
+      });
+      if (!saved) return setSaveError(zh ? '没有保存成功。可以先下载为图片。' : 'Could not save it. You can download the image instead.');
+      setSavedToDevice(true);
+      onSaved?.();
+    };
+    const downloadCard = async () => {
+      setDownloadState('working');
+      try {
+        await downloadReflectionCard({ language, feeling: feelingStatement, exerciseTitle: exercise.title[language], text: exerciseText.trim(), takeaway });
+        setDownloadState('done');
+      } catch {
+        setDownloadState('error');
+      }
+    };
     return <section className="emotion-reflection emotion-reflection-result" aria-labelledby="emotion-reflection-title">
       <button type="button" className="space-back" onClick={goBack}><ArrowLeft size={16} />{zh ? '修改刚才的选择' : 'Change my answers'}</button>
       <header>
@@ -257,9 +287,20 @@ export default function EmotionReflection({ language, state, onBack, onContinue,
           <p>{zh ? '直面情绪不是让它变大，也不是认定自己就是这样；只是停止和已经存在的感受争辩。' : 'Facing an emotion does not make it bigger or define who you are. It simply means no longer arguing with what is already here.'}</p>
           <section className="emotion-responsibility"><Scale size={18} /><div><h3>{zh ? '把由我决定的，和不由我一个人决定的分开' : 'Separate what I can choose from what I cannot decide alone'}</h3><div className="emotion-responsibility-grid"><p><strong>{zh ? '由我决定的部分' : 'What I can choose'}</strong>{responsibility.mine[language]}</p><p><strong>{zh ? '不由我一个人决定' : 'What I cannot decide alone'}</strong>{responsibility.notMine[language]}</p></div></div></section>
           <details className="emotion-insight"><summary>{zh ? '想知道这份情绪可能在保护什么？' : 'What might this feeling be protecting?'}</summary><p>{source ? sourceReading[source][language] : broadReading(state)[language]}</p></details>
-          <div className="emotion-takeaway"><small>{zh ? '此刻可以带走的一句话' : 'One sentence to take with you'}</small><p>“{responsibility.closing[language]}”</p></div>
+          <div className="emotion-takeaway"><small>{zh ? '此刻可以带走的一句话' : 'One sentence to take with you'}</small><p>“{takeaway}”</p></div>
         </>}
-        <section className="emotion-exercise"><Lightbulb size={18} /><div><h3>{exercise.title[language]}</h3><p>{exercise.prompt[language]}</p><textarea value={exerciseText} onChange={event => { setExerciseText(event.target.value); setExerciseDone(false); }} placeholder={exercise.placeholder?.[language]} rows={positive || need === 'clarity' ? 3 : 2} maxLength={360} aria-label={exercise.title[language]} /><button type="button" onClick={() => setExerciseDone(true)} disabled={!exerciseText.trim()} className={exerciseDone ? 'is-done' : ''}>{exerciseDone ? <><Check size={15} />{zh ? '这一小步已经完成' : 'This small step is done'}</> : (zh ? '完成这一小步' : 'Complete this small step')}</button><small>{zh ? '只留在当前页面，离开后不会保存。' : 'This stays on this page and is not saved after you leave.'}</small></div></section>
+        <section className="emotion-exercise"><Lightbulb size={18} /><div><h3>{exercise.title[language]}</h3><p>{exercise.prompt[language]}</p><textarea value={exerciseText} onChange={event => { setExerciseText(event.target.value); setExerciseDone(false); setSavedToDevice(false); setDownloadState('idle'); setSaveError(''); }} placeholder={exercise.placeholder?.[language]} rows={positive || need === 'clarity' ? 3 : 2} maxLength={360} aria-label={exercise.title[language]} /><button type="button" onClick={() => setExerciseDone(true)} disabled={!exerciseText.trim()} className={exerciseDone ? 'is-done' : ''}>{exerciseDone ? <><Check size={15} />{zh ? '这一小步已经完成' : 'This small step is done'}</> : (zh ? '完成这一小步' : 'Complete this small step')}</button><small>{exerciseDone ? (zh ? '现在可以选择保存在本机，或下载为图片。' : 'You can now save it on this device or download it as an image.') : (zh ? '完成后再决定要不要留下；不会自动保存。' : 'Finish first, then decide whether to keep it. Nothing is saved automatically.')}</small></div></section>
+        {exerciseDone && <div className="emotion-save-panel" aria-live="polite">
+          <div>
+            {canSaveToDevice && <button type="button" onClick={saveToDevice} disabled={savedToDevice}><Save size={16} />{savedToDevice ? (zh ? '已保存到这台设备' : 'Saved on this device') : (zh ? '保存到这台设备' : 'Save on this device')}</button>}
+            <button type="button" onClick={downloadCard} disabled={downloadState === 'working'}><Download size={16} />{downloadState === 'working' ? (zh ? '正在生成图片…' : 'Creating image…') : downloadState === 'done' ? (zh ? '再次下载图片' : 'Download image again') : (zh ? '下载为图片' : 'Download as image')}</button>
+            {savedToDevice && <button type="button" onClick={() => onChooseSupport('calm')}>{zh ? '查看本机记录' : 'View saved reflections'}<ArrowRight size={15} /></button>}
+          </div>
+          {!canSaveToDevice && <p>{zh ? '匿名进入时不会在浏览器里留下记录，但仍可以下载图片。' : 'Anonymous visits do not leave a browser record, but you can still download the image.'}</p>}
+          {canSaveToDevice && <p>{savedToDevice ? (zh ? '已收进“先稳一稳”里的“我留下的理解”，可以随时查看或删除。' : 'Saved under “Reflections I kept” in the reset kit, where you can view or delete it.') : (zh ? '本机记录不会上传；如果这是共享设备，建议下载图片后不要保存。' : 'Device records are not uploaded. On a shared device, consider downloading instead of saving.')}</p>}
+          {saveError && <p className="is-error">{saveError}</p>}
+          {downloadState === 'error' && <p className="is-error">{zh ? '图片生成失败，请再试一次。' : 'The image could not be created. Please try again.'}</p>}
+        </div>}
       </div>
       <p className="emotion-reflection-note">{zh ? '这不是诊断，也不是对你的定论。它只根据你刚才的选择，提供一种可能的理解；不贴合的部分可以放下。你的选择不会上传或保存。' : 'This is not a diagnosis or a conclusion about you. It is one possible reading based on your choices; leave behind anything that does not fit. Your choices are not uploaded or saved.'}</p>
       <div className="emotion-reflection-actions">
@@ -298,6 +339,9 @@ export default function EmotionReflection({ language, state, onBack, onContinue,
           else setNeed(option.id as NeedId);
           setExerciseText('');
           setExerciseDone(false);
+          setSavedToDevice(false);
+          setDownloadState('idle');
+          setSaveError('');
         }}>
           <span>{option.label[language]}</span>{selected && <Check size={16} aria-hidden="true" />}
         </button>;

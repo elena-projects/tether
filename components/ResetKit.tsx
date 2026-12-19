@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { X, Wind, Anchor, Heart, Inbox, ChevronLeft, History, Loader2, Check, Send, PenLine, Shapes } from 'lucide-react';
+import { X, Wind, Anchor, Heart, Inbox, ChevronLeft, History, Loader2, Check, Send, PenLine, Shapes, Trash2 } from 'lucide-react';
 import { readOwnJournal } from '../services/journal';
+import { deleteReflectionNote, readOwnReflectionNotes, ReflectionNote } from '../services/reflectionNotes';
 import { readOwnSent, SentMessage } from '../services/sent';
 import { readOwnWorries, appendWorry, updateWorry, Worry, WorryOutcome } from '../services/worries';
 import { groundingReply, worryReply } from '../services/geminiService';
@@ -21,10 +22,16 @@ const ResetKit: React.FC<Props> = ({ language, onClose, onUsed, version = 0, ini
   const [tool, setTool] = useState<ResetTool>(initialTool);
   const [logs, setLogs] = useState<LogEntry[]>([]);
   const [sent, setSent] = useState<SentMessage[]>([]);
+  const [reflections, setReflections] = useState<ReflectionNote[]>([]);
   useEffect(() => {
     setLogs(readOwnJournal() as LogEntry[]);
     setSent(readOwnSent());
+    setReflections(readOwnReflectionNotes());
   }, [version]);
+
+  const removeReflection = (id: number) => {
+    if (deleteReflectionNote(id)) setReflections(current => current.filter(note => note.id !== id));
+  };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { tool === 'menu' ? onClose() : setTool('menu'); } };
@@ -61,6 +68,15 @@ const ResetKit: React.FC<Props> = ({ language, onClose, onUsed, version = 0, ini
           {tool === 'menu' && (
             <div className="space-y-3">
               <MoodTrend zh={zh} logs={logs} />
+              {reflections.length > 0 && <section className="reset-reflection-notes">
+                <p>{zh ? '我留下的理解' : 'Reflections I kept'}</p>
+                <div>
+                  {reflections.slice(0, 5).map(note => <article key={note.id}>
+                    <div><small>{new Date(note.timestamp).toLocaleDateString()}</small><strong>{note.feeling}</strong><p>{note.text}</p></div>
+                    <button type="button" onClick={() => removeReflection(note.id)} aria-label={zh ? '删除这条记录' : 'Delete this reflection'}><Trash2 size={14} /></button>
+                  </article>)}
+                </div>
+              </section>}
               <p className="text-[11px] tracking-widest uppercase font-bold opacity-40 pt-1 px-1">{zh ? '现在，做点什么' : 'Right now, try one'}</p>
               {items.map((it) => (
                 <button key={it.key} onClick={() => enter(it.key)}
