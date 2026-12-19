@@ -739,7 +739,7 @@ export default function App() {
           )}
 
           {/* ===== STEP 1.5 — REFLECT (a gentle "I see you" moment) ===== */}
-          {step === 'reflect' && <EmotionReflection language={language} state={state} onBack={() => setStep('choose')} onContinue={() => setStep('choose')} />}
+          {step === 'reflect' && <EmotionReflection language={language} state={state} onBack={() => setStep('choose')} onContinue={() => setStep('choose')} onChooseSupport={handleNeedChoice} />}
 
           {/* Emotion spaces belong to a moment, not to an account or a role. */}
           {step === 'respond' && (

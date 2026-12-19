@@ -201,6 +201,31 @@ html[data-theme="day"] .app-header button:focus-visible {
 .emotion-reflection-body section p { margin-top: .3rem; font-size: .76rem; line-height: 1.75; opacity: .7; }
 .emotion-reflection-note { font-size: .68rem; line-height: 1.65; text-align: center; opacity: .55; }
 .emotion-reflection > .space-primary { justify-self: center; }
+.emotion-reflection-flow > header small { max-width: 30rem; font-size: .72rem; line-height: 1.6; opacity: .58; }
+.emotion-reflection-progress { width: min(15rem, 60%); display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; justify-self: center; }
+.emotion-reflection-progress span { height: 3px; border-radius: 99px; background: rgb(var(--tint) / .13); transition: background .25s ease; }
+.emotion-reflection-progress span.is-active { background: var(--rose); }
+.emotion-option-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
+.emotion-option-grid > button { min-height: 58px; display: flex; align-items: center; justify-content: space-between; gap: .7rem; padding: .8rem 1rem; border: 1px solid rgb(var(--tint) / .17); border-radius: 9px; background: rgb(var(--tint) / .03); text-align: left; font-size: .82rem; transition: border-color .2s ease, background .2s ease, transform .2s ease; }
+.emotion-option-grid > button:hover, .emotion-option-grid > button:focus-visible { border-color: var(--rose); background: rgb(var(--tint) / .065); transform: translateY(-1px); }
+.emotion-option-grid > button.is-selected { border-color: var(--rose); background: color-mix(in srgb, var(--rose) 10%, transparent); }
+.emotion-option-grid > button svg { flex: 0 0 auto; color: var(--rose); }
+.emotion-flow-actions, .emotion-reflection-actions { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .6rem 1rem; }
+.emotion-flow-actions .space-primary, .emotion-reflection-actions .space-primary { min-height: 48px; }
+.emotion-skip, .emotion-secondary, .emotion-restart { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: .4rem; font-size: .7rem; opacity: .62; }
+.emotion-skip, .emotion-restart { text-decoration: underline; text-underline-offset: 3px; }
+.emotion-secondary { padding: .7rem 1rem; border: 1px solid rgb(var(--tint) / .2); border-radius: 999px; }
+.emotion-skip:hover, .emotion-skip:focus-visible, .emotion-secondary:hover, .emotion-secondary:focus-visible, .emotion-restart:hover, .emotion-restart:focus-visible { opacity: 1; }
+.emotion-reflection-actions .emotion-restart { flex-basis: 100%; }
+.emotion-reflection :focus-visible { outline: 2px solid var(--rose); outline-offset: 3px; }
+
+@media (max-width: 520px) {
+  .emotion-reflection { gap: 1rem; }
+  .emotion-option-grid { grid-template-columns: 1fr; gap: .5rem; }
+  .emotion-option-grid > button { min-height: 52px; }
+  .emotion-reflection-actions { display: grid; width: 100%; }
+  .emotion-reflection-actions > button { width: 100%; }
+}
 
 /* A separate letter space keeps longer, emotion-specific care distinct from the
    short public wall. There is no account identity, private chat, or reply chain. */
