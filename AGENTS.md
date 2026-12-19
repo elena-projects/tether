@@ -94,6 +94,9 @@ carry no sender identity, and cannot create a private conversation or reply chai
 - Blocked letter and thanks attempts are not published; the disclosed safety-review copy
   is routed to the private inbox without account or IP information.
 - Stored letters are capped at 480 characters and custom thanks at 120 characters.
+- Accepted letters increment a private aggregate at `kindLetterStats/<emotion>/published`.
+  The private Inbox displays totals by target emotion. This is a letter count, not a
+  unique-user count; no sender, device, or content data is added to the aggregate.
 - The integrated Portfolio endpoint source is `integrations/portfolio-api/letters.js`.
 
 ## Anonymous Mood-State Sync
