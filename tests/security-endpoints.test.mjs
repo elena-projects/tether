@@ -65,16 +65,34 @@ test('stranger letters require the private proxy and validate fixed actions', as
 
 test('safe stranger letters are moderated and stored without identity', async () => {
   const path = '../integrations/portfolio-api/letters.js';
-  let stored;
+  let stored, publishedCount;
   const result = await run(path, { method: 'POST', headers: { 'x-tether-proxy': 'test-proxy', 'content-type': 'application/json' }, body: { action: 'write', emotion: 'sad', text: '你不必马上好起来。', language: 'zh' } }, async (url, options = {}) => {
     if (url.includes('identitytoolkit')) return json({ idToken: 'token', expiresIn: 3600 });
     if (url.includes('generativelanguage')) return json({ candidates: [{ content: { parts: [{ text: JSON.stringify({ isSafe: true, needsSupport: false, reason: '' }) }] } }] });
     if (url.includes('/kindLetters/sad.json')) { stored = JSON.parse(options.body); return json({ name: '-Oletter0000000000000' }); }
+    if (url.includes('/kindLetterStats/sad/published.json') && options.method === 'PUT') { publishedCount = JSON.parse(options.body); return json(publishedCount); }
+    if (url.includes('/kindLetterStats/sad/published.json')) return json(2, 200, { etag: '"2"' });
     throw new Error('unexpected network');
   });
   assert.equal(result.code, 200);
   assert.deepEqual(Object.keys(stored).sort(), ['text', 'timestamp']);
   assert.equal(stored.text, '你不必马上好起来。');
+  assert.equal(publishedCount, 3);
+});
+
+test('a letter is rolled back when its aggregate cannot be counted', async () => {
+  const path = '../integrations/portfolio-api/letters.js';
+  let rolledBack = false;
+  const result = await run(path, { method: 'POST', headers: { 'x-tether-proxy': 'test-proxy', 'content-type': 'application/json' }, body: { action: 'write', emotion: 'calm', text: '愿你今天轻松一点。', language: 'zh' } }, async (url, options = {}) => {
+    if (url.includes('identitytoolkit')) return json({ idToken: 'token', expiresIn: 3600 });
+    if (url.includes('generativelanguage')) return json({ candidates: [{ content: { parts: [{ text: JSON.stringify({ isSafe: true, needsSupport: false, reason: '' }) }] } }] });
+    if (url.includes('/kindLetters/calm.json')) return json({ name: '-P9AxjRCke8wyBkHHZZ7' });
+    if (url.includes('/kindLetterStats/calm/published.json')) return json(0);
+    if (url.includes('/kindLetters/calm/-P9AxjRCke8wyBkHHZZ7.json') && options.method === 'DELETE') { rolledBack = true; return json(null); }
+    throw new Error('unexpected network');
+  });
+  assert.equal(result.code, 503);
+  assert.equal(rolledBack, true);
 });
 
 test('directed rejection without profanity fails closed and reaches safety review', async () => {

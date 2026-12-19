@@ -73,6 +73,25 @@ const store = (base, token, suffix, options = {}) => fetch(
   { ...options, signal: AbortSignal.timeout(8000) },
 );
 
+async function incrementPublishedStat(token, emotion) {
+  const path = 'kindLetterStats/' + emotion + '/published';
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const read = await store(path, token, '.json', { headers: { 'X-Firebase-ETag': 'true' } });
+    const etag = read.headers.get('etag');
+    if (!read.ok || !etag) throw new Error('stats_read');
+    const next = Number(await read.json() || 0) + 1;
+    const write = await store(path, token, '.json', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'If-Match': etag },
+      body: JSON.stringify(next),
+    });
+    if (write.status === 412) continue;
+    if (!write.ok) throw new Error('stats_write');
+    return;
+  }
+  throw new Error('stats_conflict');
+}
+
 async function sendInbox(token, title, text, flag) {
   if (!process.env.INBOX_SECRET) throw new Error('not_configured');
   const entry = { text: (title + '\n' + text).slice(0, 600), name: 'Tether letter safety', tool: 'letter-review', ts: Date.now(), ...(flag ? { flag } : {}) };
@@ -126,6 +145,12 @@ export default async function handler(req, res) {
       const entry = { text, timestamp: Date.now() };
       const response = await store(lettersBase, token, '.json', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(entry) });
       if (!response.ok) throw new Error('store');
+      const created = await response.json();
+      try { await incrementPublishedStat(token, body.emotion); }
+      catch (error) {
+        if (created?.name && FIREBASE_ID.test(created.name)) await store(lettersBase, token, '/' + created.name + '.json', { method: 'DELETE' }).catch(() => {});
+        throw error;
+      }
       return res.status(200).json({ ok: true });
     }
 
