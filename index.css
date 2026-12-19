@@ -204,6 +204,18 @@ html[data-theme="day"] .app-header button:focus-visible {
 .emotion-responsibility-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .65rem; margin-top: .55rem; }
 .emotion-responsibility-grid p { margin: 0 !important; padding: .75rem; border: 1px solid rgb(var(--tint) / .12); border-radius: 7px; background: rgb(var(--tint) / .025); }
 .emotion-responsibility-grid strong { display: block; margin-bottom: .25rem; color: var(--rose); font-size: .68rem; }
+.emotion-insight { padding: .8rem 0; border-top: 1px solid rgb(var(--tint) / .12); border-bottom: 1px solid rgb(var(--tint) / .12); }
+.emotion-insight summary { min-height: 40px; display: flex; align-items: center; justify-content: space-between; gap: .75rem; cursor: pointer; font-size: .74rem; font-weight: 700; }
+.emotion-insight summary::after { content: '+'; flex: 0 0 auto; color: var(--rose); font-size: 1.1rem; font-weight: 400; }
+.emotion-insight[open] summary::after { content: '−'; }
+.emotion-insight > p { padding: .45rem 0 .2rem; font-size: .76rem; line-height: 1.75; opacity: .7; }
+.emotion-exercise > div { width: 100%; }
+.emotion-exercise textarea { width: 100%; min-height: 72px; margin-top: .7rem; padding: .75rem; resize: vertical; border: 1px solid rgb(var(--tint) / .18); border-radius: 7px; background: rgb(var(--tint) / .025); color: rgb(var(--tint)); font-size: .78rem; line-height: 1.65; }
+.emotion-exercise textarea::placeholder { color: rgb(var(--tint) / .4); }
+.emotion-exercise button { min-height: 40px; display: inline-flex; align-items: center; gap: .4rem; margin-top: .55rem; padding: .55rem .8rem; border: 1px solid rgb(var(--tint) / .18); border-radius: 999px; font-size: .68rem; }
+.emotion-exercise button:disabled { cursor: not-allowed; opacity: .38; }
+.emotion-exercise button.is-done { color: var(--rose); border-color: var(--rose); background: color-mix(in srgb, var(--rose) 8%, transparent); }
+.emotion-exercise small { display: block; margin-top: .45rem; font-size: .62rem; opacity: .48; }
 .emotion-takeaway { padding: 1rem; border: 1px solid color-mix(in srgb, var(--rose) 42%, transparent); border-radius: 8px; background: color-mix(in srgb, var(--rose) 7%, transparent); text-align: center; }
 .emotion-takeaway small { display: block; margin-bottom: .4rem; font-size: .62rem; letter-spacing: .08em; opacity: .58; }
 .emotion-takeaway p { font-family: Georgia, "Noto Serif SC", serif; font-size: .92rem; line-height: 1.75; }

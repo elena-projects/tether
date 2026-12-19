@@ -48,6 +48,24 @@ const needOptions: Array<Option<NeedId>> = [
   { id: 'boundary', label: { zh: '一点边界或行动', en: 'A boundary or next step' } },
 ];
 
+const positiveSourceOptions: Array<Option<SourceId>> = [
+  { id: 'relationship', label: { zh: '和某个人的连接', en: 'Connection with someone' } },
+  { id: 'study', label: { zh: '一件做成的事', en: 'Something I accomplished' } },
+  { id: 'body', label: { zh: '身体得到休息', en: 'My body got some rest' } },
+  { id: 'uncertainty', label: { zh: '一件值得期待的事', en: 'Something to look forward to' } },
+  { id: 'self', label: { zh: '和自己好好相处', en: 'Feeling at ease with myself' } },
+  { id: 'unclear', label: { zh: '没有特别的原因', en: 'No particular reason' } },
+];
+
+const positiveNeedOptions: Array<Option<NeedId>> = [
+  { id: 'understood', label: { zh: '记住它从哪里来', en: 'Remember where it came from' } },
+  { id: 'settle', label: { zh: '慢慢感受一会儿', en: 'Savour it for a moment' } },
+  { id: 'rest', label: { zh: '让它自然停留', en: 'Let it stay naturally' } },
+  { id: 'clarity', label: { zh: '看见自己做对了什么', en: 'Notice what I did well' } },
+  { id: 'express', label: { zh: '把这份心情留下来', en: 'Capture this feeling' } },
+  { id: 'boundary', label: { zh: '把一点温柔传出去', en: 'Pass some warmth on' } },
+];
+
 const emotionSetFor = ({ valence, arousal }: TetherState) => {
   if (valence < 40 && arousal > 55) return emotionSets.tense;
   if (valence < 40 && arousal < 45) return emotionSets.low;
@@ -73,6 +91,54 @@ const sourceReading: Record<SourceId, Localized> = {
   uncertainty: { zh: '它也许在保护你对确定和控制的需要。大脑反复预演风险，不一定是因为答案还不够多，而是想提前消除所有意外。', en: 'It may be protecting your need for certainty and control. Rehearsing risks is not always a lack of answers; the mind may be trying to remove every surprise in advance.' },
   self: { zh: '它也许在保护你不失败、不让人失望的愿望。只是当标准一直升高，“我正在努力”就容易被听成“我还不够好”。', en: 'It may be protecting your wish not to fail or disappoint anyone. When the standard keeps rising, “I am trying” can start to sound like “I am still not enough.”' },
   unclear: { zh: '情绪有时先于解释出现。你不必立刻找出一个完整原因；先承认它在这里，本身就是在听身体发出的信号。', en: 'Feelings can arrive before explanations. You do not need a complete reason immediately; acknowledging that it is here is already a way of listening.' },
+};
+
+const positiveSourceReading: Record<SourceId, Localized> = {
+  relationship: { zh: '这份状态可能与被回应、被陪伴，或和某个人真实地连接有关。它提醒你：怎样的关系会让你更像自己。', en: 'This may have grown from feeling met, accompanied, or genuinely connected. It offers a clue about which relationships help you feel like yourself.' },
+  study: { zh: '它可能来自一次完成、进步，或终于看见自己的努力。值得记住的不只是结果，还有你是怎样走到这里的。', en: 'It may come from finishing, progressing, or finally seeing your own effort. The useful clue is not only the outcome, but how you reached it.' },
+  body: { zh: '身体得到一点休息后，注意力和情绪都有了更多空间。这提醒你：恢复并不是浪费时间。', en: 'With a little rest, your body made room for attention and feeling. This is a reminder that recovery is not wasted time.' },
+  uncertainty: { zh: '期待会让人暂时看见未来的可能。你不需要保证它一定发生，也可以允许自己享受这一点光。', en: 'Anticipation can make future possibilities visible. You do not need to guarantee the outcome to enjoy this small light.' },
+  self: { zh: '这可能来自一刻不需要证明、不需要追赶的自在。留意当时你允许了自己什么。', en: 'This may come from a moment without proving or chasing. Notice what you allowed yourself in that moment.' },
+  unclear: { zh: '好的感受也不一定需要解释。知道自己曾经有过这一刻，就已经是一条可以回来的线索。', en: 'A good feeling does not always need an explanation. Knowing that this moment existed is already a clue you can return to.' },
+};
+
+const positiveNeedReading: Record<NeedId, Localized> = {
+  understood: { zh: '记下一件带来这份状态的人、事或环境，下次你会更容易认出什么在支持自己。', en: 'Name one person, event, or condition that supported this state so it is easier to recognise next time.' },
+  settle: { zh: '先不急着做下一件事。留意呼吸、肩膀和身体的轻松，让这一刻多停十秒。', en: 'Do not rush to the next thing. Notice your breath, shoulders, and ease in the body for ten more seconds.' },
+  rest: { zh: '不需要抓住或复制快乐。允许它自然停留，也允许它自然离开。', en: 'You do not need to hold or recreate the feeling. Let it stay naturally and leave naturally.' },
+  clarity: { zh: '回想一个自己做对的小选择。不是证明你很完美，而是看见哪些做法真正适合你。', en: 'Recall one choice you made well—not to prove perfection, but to notice what genuinely works for you.' },
+  express: { zh: '用一句话、一个颜色或一张小画留住它。记录不是为了打卡，而是给未来的自己一条线索。', en: 'Capture it in one sentence, colour, or small drawing—not as a streak, but as a clue for your future self.' },
+  boundary: { zh: '如果还有余力，可以把一点温柔传出去；如果没有，安静享受这一刻也完全足够。', en: 'If you have capacity, pass a little warmth on. If not, quietly enjoying this moment is entirely enough.' },
+};
+
+type Exercise = { title: Localized; prompt: Localized; placeholder?: Localized };
+
+const exerciseFor = (need: NeedId | null, positive: boolean): Exercise => {
+  if (positive) return {
+    title: { zh: '给这一刻留一条线索', en: 'Leave one clue from this moment' },
+    prompt: { zh: '写下是什么让这一刻有一点不同，未来的你也许会需要它。', en: 'Write what made this moment a little different. Your future self may need the clue.' },
+    placeholder: { zh: '这一刻值得记住的是……', en: 'What is worth remembering is…' },
+  };
+  if (need === 'clarity') return {
+    title: { zh: '把三件事分开', en: 'Separate three things' },
+    prompt: { zh: '分别写下已经发生的事实、脑中担心的解释，以及你真实的感受。', en: 'Write what happened, what your mind fears it means, and what you actually feel.' },
+    placeholder: { zh: '事实：\n我的猜测：\n我的感受：', en: 'What happened:\nMy interpretation:\nWhat I feel:' },
+  };
+  if (need === 'boundary') return {
+    title: { zh: '试着写出一条边界', en: 'Try one boundary sentence' },
+    prompt: { zh: '边界不是惩罚别人，而是说清楚自己愿意和不愿意的部分。', en: 'A boundary is not a punishment; it clarifies what you are and are not willing to do.' },
+    placeholder: { zh: '我现在不愿意……；我愿意……', en: 'I am not willing to…; I am willing to…' },
+  };
+  if (need === 'rest') return {
+    title: { zh: '把今天缩小一点', en: 'Make today a little smaller' },
+    prompt: { zh: '写下一件今天可以少做、晚做，或请别人帮忙的事。', en: 'Name one thing you can do less of, do later, or ask for help with today.' },
+    placeholder: { zh: '今天我可以允许自己少做……', en: 'Today I can allow myself to do less of…' },
+  };
+  return {
+    title: { zh: '只选眼前的一小步', en: 'Choose only the next small step' },
+    prompt: { zh: '不解决全部问题。写下一件由你决定、而且对自己温和的小事。', en: 'Do not solve everything. Name one gentle action that is yours to choose.' },
+    placeholder: { zh: '接下来，我可以先……', en: 'Next, I can…' },
+  };
 };
 
 type Responsibility = { mine: Localized; notMine: Localized; closing: Localized };
@@ -133,6 +199,9 @@ export default function EmotionReflection({ language, state, onBack, onContinue,
   const [emotions, setEmotions] = useState<string[]>([]);
   const [source, setSource] = useState<SourceId | null>(null);
   const [need, setNeed] = useState<NeedId | null>(null);
+  const [exerciseText, setExerciseText] = useState('');
+  const [exerciseDone, setExerciseDone] = useState(false);
+  const positive = state.valence > 60;
   const emotionOptions = useMemo(() => emotionSetFor(state), [state]);
 
   const toggleEmotion = (id: string) => setEmotions(current => {
@@ -148,7 +217,7 @@ export default function EmotionReflection({ language, state, onBack, onContinue,
     if (stage === 'emotion') return onBack();
     setStage(current => current === 'result' ? 'need' : current === 'need' ? 'source' : 'emotion');
   };
-  const restart = () => { setEmotions([]); setSource(null); setNeed(null); setStage('emotion'); };
+  const restart = () => { setEmotions([]); setSource(null); setNeed(null); setExerciseText(''); setExerciseDone(false); setStage('emotion'); };
   const skip = () => {
     if (stage === 'emotion') setEmotions([]);
     if (stage === 'source') setSource(null);
@@ -156,16 +225,17 @@ export default function EmotionReflection({ language, state, onBack, onContinue,
     next();
   };
 
-  const quickSupport = need === 'understood'
+  const quickSupport = !positive && need === 'understood'
     ? { id: 'understood' as const, label: zh ? '收下一点理解' : 'Receive some understanding' }
-    : need === 'settle' || need === 'rest'
+    : !positive && (need === 'settle' || need === 'rest')
       ? { id: 'calm' as const, label: zh ? '陪身体慢下来' : 'Help my body settle' }
-      : need === 'express'
+      : !positive && need === 'express'
         ? { id: 'express' as const, label: zh ? '把它表达出来' : 'Express what I feel' }
         : null;
 
   if (stage === 'result') {
     const responsibility = source ? responsibilityReading[source] : fallbackResponsibility;
+    const exercise = exerciseFor(need, positive);
     const hardToName = selectedEmotionLabels.some(label => label === '说不清' || label === 'Hard to name');
     const feelingStatement = selectedEmotionLabels.length && !hardToName
       ? (zh ? `我现在感到${selectedEmotionLabels.join('、')}。` : `Right now I feel ${selectedEmotionLabels.join(' and ').toLowerCase()}.`)
@@ -174,16 +244,22 @@ export default function EmotionReflection({ language, state, onBack, onContinue,
       <button type="button" className="space-back" onClick={goBack}><ArrowLeft size={16} />{zh ? '修改刚才的选择' : 'Change my answers'}</button>
       <header>
         <span aria-hidden="true"><Brain size={24} /></span>
-        <p>{zh ? '听懂此刻的自己' : 'Listen to this moment'}</p>
-        <h2 id="emotion-reflection-title">{zh ? '先不绕开这份感受' : 'Start by not turning away'}</h2>
+        <p>{positive ? (zh ? '记住此刻的自己' : 'Remember this moment') : (zh ? '听懂此刻的自己' : 'Listen to this moment')}</p>
+        <h2 id="emotion-reflection-title">{positive ? (zh ? '让这份好感受留下一点线索' : 'Let this good feeling leave a clue') : (zh ? '先不绕开这份感受' : 'Start by not turning away')}</h2>
       </header>
       <div className="emotion-reflection-body">
         <blockquote className="emotion-facing-statement">“{feelingStatement}”</blockquote>
-        <p>{zh ? '直面情绪不是让它变大，也不是认定自己就是这样；只是停止和已经存在的感受争辩。' : 'Facing an emotion does not make it bigger or define who you are. It simply means no longer arguing with what is already here.'}</p>
-        <section><Heart size={18} /><div><h3>{zh ? '它也许在保护什么' : 'What it may be trying to protect'}</h3><p>{source ? sourceReading[source][language] : broadReading(state)[language]}</p></div></section>
-        <section className="emotion-responsibility"><Scale size={18} /><div><h3>{zh ? '把属于我的，和不属于我的分开' : 'Separate what is mine from what is not'}</h3><div className="emotion-responsibility-grid"><p><strong>{zh ? '我可以负责' : 'I can take responsibility for'}</strong>{responsibility.mine[language]}</p><p><strong>{zh ? '我不必负责' : 'I do not have to control'}</strong>{responsibility.notMine[language]}</p></div></div></section>
-        <section><Lightbulb size={18} /><div><h3>{zh ? '只做一个属于我的动作' : 'Take one action that is mine'}</h3><p>{need ? needReading[need][language] : (zh ? '暂时不解决全部问题。先问自己：下一件由我决定、而且对我温和的小事是什么？' : 'Do not solve everything at once. Ask: what is one gentle next step that is mine to choose?')}</p></div></section>
-        <div className="emotion-takeaway"><small>{zh ? '此刻可以带走的一句话' : 'One sentence to take with you'}</small><p>“{responsibility.closing[language]}”</p></div>
+        {positive ? <>
+          <p>{zh ? '不急着越过它，也不需要把快乐变成任务。只是看见：这一刻曾经真实地出现过。' : 'Do not rush past it or turn happiness into a task. Simply notice that this moment was real.'}</p>
+          <details className="emotion-insight"><summary>{zh ? '看看是什么在支持这份状态' : 'See what may be supporting this state'}</summary><p>{source ? positiveSourceReading[source][language] : broadReading(state)[language]}</p></details>
+          <section><Lightbulb size={18} /><div><h3>{zh ? '让它留下一条可以回来的线索' : 'Leave a clue you can return to'}</h3><p>{need ? positiveNeedReading[need][language] : (zh ? '留意这份状态出现时，你在哪里、和谁在一起，以及刚刚做了什么。' : 'Notice where you were, who you were with, and what you had just done when this feeling appeared.')}</p></div></section>
+        </> : <>
+          <p>{zh ? '直面情绪不是让它变大，也不是认定自己就是这样；只是停止和已经存在的感受争辩。' : 'Facing an emotion does not make it bigger or define who you are. It simply means no longer arguing with what is already here.'}</p>
+          <section className="emotion-responsibility"><Scale size={18} /><div><h3>{zh ? '把由我决定的，和不由我一个人决定的分开' : 'Separate what I can choose from what I cannot decide alone'}</h3><div className="emotion-responsibility-grid"><p><strong>{zh ? '由我决定的部分' : 'What I can choose'}</strong>{responsibility.mine[language]}</p><p><strong>{zh ? '不由我一个人决定' : 'What I cannot decide alone'}</strong>{responsibility.notMine[language]}</p></div></div></section>
+          <details className="emotion-insight"><summary>{zh ? '想知道这份情绪可能在保护什么？' : 'What might this feeling be protecting?'}</summary><p>{source ? sourceReading[source][language] : broadReading(state)[language]}</p></details>
+          <div className="emotion-takeaway"><small>{zh ? '此刻可以带走的一句话' : 'One sentence to take with you'}</small><p>“{responsibility.closing[language]}”</p></div>
+        </>}
+        <section className="emotion-exercise"><Lightbulb size={18} /><div><h3>{exercise.title[language]}</h3><p>{exercise.prompt[language]}</p><textarea value={exerciseText} onChange={event => { setExerciseText(event.target.value); setExerciseDone(false); }} placeholder={exercise.placeholder?.[language]} rows={positive || need === 'clarity' ? 3 : 2} maxLength={360} aria-label={exercise.title[language]} /><button type="button" onClick={() => setExerciseDone(true)} disabled={!exerciseText.trim()} className={exerciseDone ? 'is-done' : ''}>{exerciseDone ? <><Check size={15} />{zh ? '这一小步已经完成' : 'This small step is done'}</> : (zh ? '完成这一小步' : 'Complete this small step')}</button><small>{zh ? '只留在当前页面，离开后不会保存。' : 'This stays on this page and is not saved after you leave.'}</small></div></section>
       </div>
       <p className="emotion-reflection-note">{zh ? '这不是诊断，也不是对你的定论。它只根据你刚才的选择，提供一种可能的理解；不贴合的部分可以放下。你的选择不会上传或保存。' : 'This is not a diagnosis or a conclusion about you. It is one possible reading based on your choices; leave behind anything that does not fit. Your choices are not uploaded or saved.'}</p>
       <div className="emotion-reflection-actions">
@@ -197,9 +273,9 @@ export default function EmotionReflection({ language, state, onBack, onContinue,
   const config = stage === 'emotion'
     ? { eyebrow: zh ? '第 1 步 · 辨认' : 'Step 1 · Name it', title: zh ? '这种感觉更像什么？' : 'What does this feel most like?', hint: zh ? '最多选两个；没有贴切的词，也可以跳过。' : 'Choose up to two, or skip if no word fits.' }
     : stage === 'source'
-      ? { eyebrow: zh ? '第 2 步 · 看见来源' : 'Step 2 · Notice the source', title: zh ? '它可能从哪里来？' : 'What might be feeding it?', hint: zh ? '选最靠近的一项就好，不需要完全确定。' : 'Choose the closest option. You do not need to be certain.' }
-      : { eyebrow: zh ? '第 3 步 · 看见需要' : 'Step 3 · Notice the need', title: zh ? '此刻，你更需要什么？' : 'What do you need most right now?', hint: zh ? '不是“应该做什么”，而是现在什么会让你轻一点。' : 'Not what you should do—what might make this moment a little lighter.' };
-  const options = stage === 'emotion' ? emotionOptions : stage === 'source' ? sourceOptions : needOptions;
+      ? { eyebrow: zh ? '第 2 步 · 看见来源' : 'Step 2 · Notice the source', title: positive ? (zh ? '这份状态可能从哪里来？' : 'What may have supported this feeling?') : (zh ? '它可能从哪里来？' : 'What might be feeding it?'), hint: zh ? '选最靠近的一项就好，不需要完全确定。' : 'Choose the closest option. You do not need to be certain.' }
+      : { eyebrow: zh ? '第 3 步 · 看见需要' : 'Step 3 · Notice the need', title: positive ? (zh ? '你想怎样留住这条线索？' : 'How would you like to keep this clue?') : (zh ? '此刻，你更需要什么？' : 'What do you need most right now?'), hint: positive ? (zh ? '不需要抓住快乐，只是记住什么在支持你。' : 'You do not need to hold onto happiness—only notice what supports you.') : (zh ? '不是“应该做什么”，而是现在什么会让你轻一点。' : 'Not what you should do—what might make this moment a little lighter.') };
+  const options = stage === 'emotion' ? emotionOptions : stage === 'source' ? (positive ? positiveSourceOptions : sourceOptions) : (positive ? positiveNeedOptions : needOptions);
   const hasChoice = stage === 'emotion' ? emotions.length > 0 : stage === 'source' ? Boolean(source) : Boolean(need);
 
   return <section className="emotion-reflection emotion-reflection-flow" aria-labelledby="emotion-reflection-title">
@@ -216,7 +292,13 @@ export default function EmotionReflection({ language, state, onBack, onContinue,
     <div className="emotion-option-grid" role={stage === 'emotion' ? 'group' : 'radiogroup'} aria-label={config.title}>
       {options.map(option => {
         const selected = stage === 'emotion' ? emotions.includes(option.id) : stage === 'source' ? source === option.id : need === option.id;
-        return <button key={option.id} type="button" className={selected ? 'is-selected' : ''} role={stage === 'emotion' ? undefined : 'radio'} aria-checked={stage === 'emotion' ? undefined : selected} aria-pressed={stage === 'emotion' ? selected : undefined} onClick={() => stage === 'emotion' ? toggleEmotion(option.id) : stage === 'source' ? setSource(option.id as SourceId) : setNeed(option.id as NeedId)}>
+        return <button key={option.id} type="button" className={selected ? 'is-selected' : ''} role={stage === 'emotion' ? undefined : 'radio'} aria-checked={stage === 'emotion' ? undefined : selected} aria-pressed={stage === 'emotion' ? selected : undefined} onClick={() => {
+          if (stage === 'emotion') return toggleEmotion(option.id);
+          if (stage === 'source') setSource(option.id as SourceId);
+          else setNeed(option.id as NeedId);
+          setExerciseText('');
+          setExerciseDone(false);
+        }}>
           <span>{option.label[language]}</span>{selected && <Check size={16} aria-hidden="true" />}
         </button>;
       })}
