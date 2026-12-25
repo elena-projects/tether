@@ -10,7 +10,7 @@ interface Props {
   onBack: () => void;
   onContinue: () => void;
   onChooseSupport: (choice: 'calm' | 'express' | 'understood') => void;
-  canSaveToDevice: boolean;
+  reflectionUid?: string;
   onSaved?: () => void;
 }
 
@@ -197,7 +197,8 @@ const needReading: Record<NeedId, Localized> = {
 
 const stageIndex: Record<Stage, number> = { emotion: 0, source: 1, need: 2, result: 3 };
 
-export default function EmotionReflection({ language, state, onBack, onContinue, onChooseSupport, canSaveToDevice, onSaved }: Props) {
+export default function EmotionReflection({ language, state, onBack, onContinue, onChooseSupport, reflectionUid, onSaved }: Props) {
+  const canSaveToDevice = Boolean(reflectionUid);
   const zh = language === 'zh';
   const [stage, setStage] = useState<Stage>('emotion');
   const [emotions, setEmotions] = useState<string[]>([]);
@@ -252,7 +253,7 @@ export default function EmotionReflection({ language, state, onBack, onContinue,
       : responsibility.closing[language];
     const saveToDevice = () => {
       setSaveError('');
-      const saved = appendReflectionNote({
+      const saved = appendReflectionNote(reflectionUid, {
         id: Date.now(), timestamp: Date.now(), feeling: feelingStatement,
         exerciseTitle: exercise.title[language], text: exerciseText.trim(), takeaway,
         valence: state.valence, arousal: state.arousal,
@@ -297,7 +298,7 @@ export default function EmotionReflection({ language, state, onBack, onContinue,
             {savedToDevice && <button type="button" onClick={() => onChooseSupport('calm')}>{zh ? '查看本机记录' : 'View saved reflections'}<ArrowRight size={15} /></button>}
           </div>
           {!canSaveToDevice && <p>{zh ? '匿名进入时不会在浏览器里留下记录，但仍可以下载图片。' : 'Anonymous visits do not leave a browser record, but you can still download the image.'}</p>}
-          {canSaveToDevice && <p>{savedToDevice ? (zh ? '已收进“先稳一稳”里的“我留下的理解”，可以随时查看或删除。' : 'Saved under “Reflections I kept” in the reset kit, where you can view or delete it.') : (zh ? '本机记录不会上传；如果这是共享设备，建议下载图片后不要保存。' : 'Device records are not uploaded. On a shared device, consider downloading instead of saving.')}</p>}
+          {canSaveToDevice && <p>{savedToDevice ? (zh ? '可在当前身份的「先稳一稳 → 我留下的理解」查看或删除。' : 'View or delete it under “Reflections I kept” in your current session.') : (zh ? '记录只存在这台设备。重新输入昵称会开启新身份；想长期留存，可以下载图片。共享设备上建议不要保留敏感内容。' : 'Records stay on this device. Entering a nickname again starts a new identity. Download an image if you want to keep a copy. Avoid keeping sensitive notes on shared devices.')}</p>}
           {saveError && <p className="is-error">{saveError}</p>}
           {downloadState === 'error' && <p className="is-error">{zh ? '图片生成失败，请再试一次。' : 'The image could not be created. Please try again.'}</p>}
         </div>}

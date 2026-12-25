@@ -171,7 +171,7 @@ export default function App() {
     let cancelled = false;
 
     const restore = async () => {
-      if (!session.uid || !session.username) {
+      if (!autoEnter || !session.uid || !session.username) {
         setShowLanding(true);
         return;
       }
@@ -198,18 +198,8 @@ export default function App() {
       setShowLanding(false);
       return;
     }
-    // Only keep the stored identity (and its history / sent-message record) if this is
-    // genuinely the same person: they typed the same name, or they'd previously chosen
-    // "remember my identity". A different name on a shared browser starts fresh, so nobody
-    // inherits someone else's encouragements or impact.
-    const existingUid = localStorage.getItem('tether_uid');
-    const existingUsername = localStorage.getItem('tether_username');
-    const rememberedBefore = localStorage.getItem('tether_auto_enter') === 'true';
-    const sameIdentity = !!existingUid && (
-      rememberedBefore ||
-      (!!existingUsername && existingUsername.trim().toLowerCase() === username.trim().toLowerCase())
-    );
-    const uid = await establishUserSession(sameIdentity ? existingUid : null);
+    // An explicit entry starts a new identity. Remembered sessions restore separately.
+    const uid = await establishUserSession();
 
     saveUserSession(uid, username);
     setCurrentUser({ uid, username });
@@ -591,6 +581,7 @@ export default function App() {
       {showKit && (
         <ResetKit
           language={language}
+          reflectionUid={currentUser?.uid}
           version={journeyVersion}
           initialTool={kitInitialTool}
           onClose={() => setShowKit(false)}
@@ -739,7 +730,7 @@ export default function App() {
           )}
 
           {/* ===== STEP 1.5 — REFLECT (a gentle "I see you" moment) ===== */}
-          {step === 'reflect' && <EmotionReflection language={language} state={state} onBack={() => setStep('choose')} onContinue={() => setStep('choose')} onChooseSupport={handleNeedChoice} canSaveToDevice={Boolean(currentUser)} onSaved={() => setJourneyVersion(version => version + 1)} />}
+          {step === 'reflect' && <EmotionReflection language={language} state={state} onBack={() => setStep('choose')} onContinue={() => setStep('choose')} onChooseSupport={handleNeedChoice} reflectionUid={currentUser?.uid} onSaved={() => setJourneyVersion(version => version + 1)} />}
 
           {/* Emotion spaces belong to a moment, not to an account or a role. */}
           {step === 'respond' && (

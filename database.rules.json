@@ -45,6 +45,7 @@
           ".validate": "newData.hasChildren(['text','timestamp'])",
           "text": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 480" },
           "paper": { ".validate": "newData.isString() && (newData.val() == 'linen' || newData.val() == 'sage' || newData.val() == 'clay' || newData.val() == 'dusk')" },
+          "paused": { ".validate": "newData.isBoolean()" },
           "timestamp": { ".validate": "newData.isNumber() && newData.val() <= now + 10000" },
           "$other": { ".validate": false }
         }

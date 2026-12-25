@@ -15,9 +15,9 @@ import VisualMode from './VisualMode';
 interface LogEntry { id: number; timestamp: number; valence: number; arousal: number; message: string; }
 
 export type ResetTool = 'menu' | 'breathe' | 'ground' | 'kind' | 'worry' | 'worries' | 'visual';
-type Props = { language: 'en' | 'zh' | string; onClose: () => void; onUsed?: (tool: string) => void; version?: number; initialTool?: ResetTool };
+type Props = { language: 'en' | 'zh' | string; onClose: () => void; onUsed?: (tool: string) => void; version?: number; initialTool?: ResetTool; reflectionUid?: string };
 
-const ResetKit: React.FC<Props> = ({ language, onClose, onUsed, version = 0, initialTool = 'menu' }) => {
+const ResetKit: React.FC<Props> = ({ language, onClose, onUsed, version = 0, initialTool = 'menu', reflectionUid }) => {
   const zh = language === 'zh';
   const [tool, setTool] = useState<ResetTool>(initialTool);
   const [logs, setLogs] = useState<LogEntry[]>([]);
@@ -26,11 +26,11 @@ const ResetKit: React.FC<Props> = ({ language, onClose, onUsed, version = 0, ini
   useEffect(() => {
     setLogs(readOwnJournal() as LogEntry[]);
     setSent(readOwnSent());
-    setReflections(readOwnReflectionNotes());
-  }, [version]);
+    setReflections(readOwnReflectionNotes(reflectionUid));
+  }, [version, reflectionUid]);
 
   const removeReflection = (id: number) => {
-    if (deleteReflectionNote(id)) setReflections(current => current.filter(note => note.id !== id));
+    if (deleteReflectionNote(reflectionUid, id)) setReflections(current => current.filter(note => note.id !== id));
   };
 
   useEffect(() => {

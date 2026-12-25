@@ -40,3 +40,18 @@ test('PWA shell is installable without caching private or user-generated API dat
   const nginx = await readFile(new URL('../nginx.conf', import.meta.url), 'utf8');
   assert.match(nginx, /location = \/manifest\.webmanifest \{[\s\S]*default_type application\/manifest\+json;/);
 });
+
+test('local reflection notes stay device-only and prefer opaque identity ids', async () => {
+  const [notes, card, component] = await Promise.all([
+    readFile(new URL('../services/reflectionNotes.ts', import.meta.url), 'utf8'),
+    readFile(new URL('../services/reflectionCard.ts', import.meta.url), 'utf8'),
+    readFile(new URL('../components/EmotionReflection.tsx', import.meta.url), 'utf8'),
+  ]);
+
+  assert.match(notes, /return all\.filter\(note => note\.uid === uid\)/);
+  assert.doesNotMatch(notes, /tether_username|note\.owner/);
+  assert.doesNotMatch(notes, /fetch\(|XMLHttpRequest|sendBeacon/);
+  assert.doesNotMatch(card, /fetch\(|XMLHttpRequest|sendBeacon/);
+  assert.match(component, /maxLength=\{360\}/);
+  assert.match(component, /不会自动保存|Nothing is saved automatically/);
+});

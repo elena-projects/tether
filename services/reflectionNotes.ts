@@ -8,33 +8,25 @@ export interface ReflectionNote {
   valence: number;
   arousal: number;
   uid?: string;
-  owner?: string;
 }
 
 const KEY = 'tether_reflection_notes';
 
-const currentIdentity = () => ({
-  uid: (typeof localStorage !== 'undefined' && localStorage.getItem('tether_uid')) || '',
-  owner: ((typeof localStorage !== 'undefined' && localStorage.getItem('tether_username')) || '').trim(),
-});
-
-export const readOwnReflectionNotes = (): ReflectionNote[] => {
+export const readOwnReflectionNotes = (uid?: string): ReflectionNote[] => {
+  if (!uid) return [];
   try {
     const all = JSON.parse(localStorage.getItem(KEY) || '[]') as ReflectionNote[];
-    const { uid, owner } = currentIdentity();
-    if (!uid && !owner) return [];
-    return all.filter(note => (uid && note.uid === uid) || (owner && note.owner?.toLowerCase() === owner.toLowerCase()));
+    return all.filter(note => note.uid === uid);
   } catch {
     return [];
   }
 };
 
-export const appendReflectionNote = (note: ReflectionNote): boolean => {
+export const appendReflectionNote = (uid: string | undefined, note: ReflectionNote): boolean => {
+  if (!uid) return false;
   try {
-    const { uid, owner } = currentIdentity();
-    if (!uid && !owner) return false;
     const all = JSON.parse(localStorage.getItem(KEY) || '[]') as ReflectionNote[];
-    const record = { ...note, uid: uid || undefined, owner: owner || undefined };
+    const record = { ...note, uid };
     localStorage.setItem(KEY, JSON.stringify([record, ...all].slice(0, 60)));
     return true;
   } catch {
@@ -42,12 +34,13 @@ export const appendReflectionNote = (note: ReflectionNote): boolean => {
   }
 };
 
-export const deleteReflectionNote = (id: number): boolean => {
+export const deleteReflectionNote = (uid: string | undefined, id: number): boolean => {
+  if (!uid) return false;
   try {
-    const ownIds = new Set(readOwnReflectionNotes().map(note => note.id));
-    if (!ownIds.has(id)) return false;
     const all = JSON.parse(localStorage.getItem(KEY) || '[]') as ReflectionNote[];
-    localStorage.setItem(KEY, JSON.stringify(all.filter(note => note.id !== id)));
+    const remaining = all.filter(note => note.uid !== uid || note.id !== id);
+    if (remaining.length === all.length) return false;
+    localStorage.setItem(KEY, JSON.stringify(remaining));
     return true;
   } catch {
     return false;

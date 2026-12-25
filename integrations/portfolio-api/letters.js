@@ -134,7 +134,8 @@ export default async function handler(req, res) {
       const response = await store(lettersBase, token, '.json?' + query);
       if (!response.ok) throw new Error('store');
       const entries = Object.entries(await response.json() || {}).filter(([id, letter]) =>
-        !WITHHELD_LETTER_IDS.has(id) && typeof letter?.text === 'string' && countLetterCharacters(letter.text) >= MIN_LETTER_CHARACTERS);
+        letter?.paused !== true && (letter?.paused === false || !WITHHELD_LETTER_IDS.has(id))
+        && typeof letter?.text === 'string' && countLetterCharacters(letter.text) >= MIN_LETTER_CHARACTERS);
       if (!entries.length) return res.status(200).json({ letter: null });
       const picked = entries[Math.floor(Math.random() * entries.length)];
       const id = picked[0], letter = picked[1];
@@ -169,6 +170,9 @@ export default async function handler(req, res) {
     if (!letterResponse.ok) throw new Error('store');
     const letter = await letterResponse.json();
     if (!letter) return res.status(404).json({ error: 'not_found' });
+    if (letter.paused === true || (letter.paused !== false && WITHHELD_LETTER_IDS.has(body.id))) {
+      return res.status(404).json({ error: 'not_found' });
+    }
 
     if (body.action === 'thank') {
       const capacity = await store('kindLetterThanks/' + body.id, token, '.json?orderBy=%22%24key%22&limitToLast=60');

@@ -125,7 +125,8 @@ test('short drafts stop before moderation and old short letters are skipped', as
   assert.equal(calls, 0);
   const received = await run(path, letterRequest({ action: 'receive' }), async url => {
     if (url.includes('identitytoolkit')) return json({ idToken: 'token' });
-    return json({ short: { text: '加油！' }, complete: { text: '你不必马上好起来。今天能给自己一点喘息的时间，就已经足够了。' } });
+    const text = '你不必马上好起来。今天能给自己一点喘息的时间，就已经足够了。';
+    return json({ short: { text: '加油！' }, paused: { text, paused: true }, complete: { text } });
   });
   assert.equal(received.data.letter.id, 'complete');
   assert.equal(received.data.letter.paper, 'linen');
