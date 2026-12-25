@@ -6,6 +6,8 @@ const GEMINI = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2
 const FIREBASE_ID = /^[-_a-zA-Z0-9]{20}$/;
 const REPORT_REASONS = new Set(['abuse', 'defamation', 'privacy', 'sexual', 'dangerous', 'spam', 'other']);
 const RETENTION_MS = 180 * 24 * 60 * 60 * 1000;
+// Keep moderator-withheld letters in storage without offering them to readers.
+const WITHHELD_LETTER_IDS = new Set(['-P9D5IwsaHv1FlnHd427']);
 let session = { token: '', expires: 0 };
 
 async function storeToken() {
@@ -129,8 +131,8 @@ export default async function handler(req, res) {
       const query = new URLSearchParams({ orderBy: '"timestamp"', startAt: String(Date.now() - RETENTION_MS), limitToLast: '40' });
       const response = await store(lettersBase, token, '.json?' + query);
       if (!response.ok) throw new Error('store');
-      const entries = Object.entries(await response.json() || {}).filter(([, letter]) =>
-        typeof letter?.text === 'string' && countLetterCharacters(letter.text) >= MIN_LETTER_CHARACTERS);
+      const entries = Object.entries(await response.json() || {}).filter(([id, letter]) =>
+        !WITHHELD_LETTER_IDS.has(id) && typeof letter?.text === 'string' && countLetterCharacters(letter.text) >= MIN_LETTER_CHARACTERS);
       if (!entries.length) return res.status(200).json({ letter: null });
       const picked = entries[Math.floor(Math.random() * entries.length)];
       const id = picked[0], letter = picked[1];

@@ -6,6 +6,12 @@ import { EMOTION_SPACES, EmotionId } from '../services/emotionSpaces';
 import { KindLetter, LetterError, LetterReportReason, receiveLetter, reportLetter, thankForLetter, writeLetter } from '../services/letters';
 
 type Mode = 'home' | 'receive' | 'write';
+const LETTER_PAPERS = [
+  { id: 'linen', zh: '暖米色', en: 'Warm linen' },
+  { id: 'sage', zh: '鼠尾草绿', en: 'Soft sage' },
+  { id: 'clay', zh: '陶土粉', en: 'Rose clay' },
+  { id: 'dusk', zh: '暮色蓝', en: 'Dusk blue' },
+] as const;
 interface Props { language: Language; state: TetherState; initialMode?: Mode; onClose: () => void; onOpenKindness: () => void; onNeedHelp: () => void; }
 
 const REPORT_REASONS: Array<{ id: LetterReportReason; zh: string; en: string }> = [
@@ -41,6 +47,7 @@ export default function LetterExchange({ language, state, initialMode = 'home', 
   const [mode, setMode] = useState<Mode>(initialMode);
   const [emotion, setEmotion] = useState<EmotionId>(suggestedEmotion(state));
   const [letter, setLetter] = useState<KindLetter | null>(null);
+  const [paper, setPaper] = useState<(typeof LETTER_PAPERS)[number]['id']>('linen');
   const [loading, setLoading] = useState(false);
   const [searched, setSearched] = useState(false);
   const [draft, setDraft] = useState('');
@@ -110,8 +117,19 @@ export default function LetterExchange({ language, state, initialMode = 'home', 
         {mode === 'receive' && <div className="letter-receive">
           {!letter && !loading && !error && !searched && <button type="button" className="space-primary" onClick={() => void getLetter()}>{zh ? '为此刻取一封信' : 'Find a letter for this moment'}</button>}
           {loading && <p role="status" className="space-quiet"><Loader2 size={18} className="animate-spin" />{zh ? '正在轻轻打开一封信…' : 'Opening a letter…'}</p>}
-          {!letter && !loading && !error && searched && <div className="letter-empty"><BookHeart size={22} /><h3>{zh ? '这里还在等第一封信。' : 'This space is still waiting for its first letter.'}</h3><p>{zh ? '没有读到，不是因为你的感受不重要。你可以换一种情绪看看，也可以为后来的人写下第一封。' : 'Finding no letter does not make your feeling less important. Try another feeling, or leave the first letter for someone who comes later.'}</p><button type="button" onClick={() => { setMode('write'); setSearched(false); }}>{zh ? '写下第一封信' : 'Write the first letter'}</button></div>}
-          {letter && <article className="letter-paper"><p>{letter.text}</p><footer>{zh ? '写给正在经历「' + EMOTION_SPACES[letter.emotion].label.zh + '」的你' : 'For someone feeling ' + EMOTION_SPACES[letter.emotion].label.en.toLowerCase()}</footer></article>}
+          {!letter && !loading && !error && searched && <div className="letter-empty"><BookHeart size={22} /><h3>{zh ? '这里暂时没有可以读的信。' : 'There are no letters to read here right now.'}</h3><p>{zh ? '可以在上面换一个情绪空间，也可以回去选一种适合此刻的方式。' : 'Try another emotion above, or go back to choose another kind of support.'}</p><button type="button" onClick={onClose}>{zh ? '返回 Tether' : 'Back to Tether'}</button></div>}
+          {letter && <>
+            <article className="letter-paper" data-letter-paper={paper}><p>{letter.text}</p><footer>{zh ? '写给正在经历「' + EMOTION_SPACES[letter.emotion].label.zh + '」的你' : 'For someone feeling ' + EMOTION_SPACES[letter.emotion].label.en.toLowerCase()}</footer></article>
+            <details className="letter-paper-picker">
+              <summary>{zh ? '挑一张信纸' : 'Choose stationery'}</summary>
+              <div role="group" aria-label={zh ? '信纸样式' : 'Stationery styles'}>
+                {LETTER_PAPERS.map(option => <button key={option.id} type="button" aria-pressed={paper === option.id} onClick={() => setPaper(option.id)}>
+                  <span className="letter-paper-swatch" data-letter-paper={option.id} aria-hidden="true" />
+                  {option[language]}{paper === option.id && <Check size={14} aria-hidden="true" />}
+                </button>)}
+              </div>
+            </details>
+          </>}
           {letter && !thanked && <div className="letter-thanks"><button type="button" onClick={() => void sendThanks(zh ? '谢谢你写下这些。' : 'Thank you for writing this.')} disabled={sending}><Heart size={15} />{zh ? '谢谢你写下这些' : 'Thank you for writing this'}</button><label><span>{zh ? '也可以多说一句感谢' : 'Or add your own thanks'}</span><textarea rows={2} maxLength={120} value={thanks} onChange={event => setThanks(event.target.value)} placeholder={zh ? '例如：这封信让我觉得没有那么孤单。' : 'For example: This made me feel less alone.'} /><button type="button" onClick={() => void sendThanks(thanks.trim())} disabled={!thanks.trim() || sending}><Send size={14} />{zh ? '匿名送出' : 'Send anonymously'}</button></label></div>}
           {thanked && <p role="status" className="letter-success"><Check size={17} />{zh ? '你的感谢已经送到了。' : 'Your thanks was sent.'}</p>}
           {letter && !reported && <details className="letter-report"><summary><Flag size={13} />{zh ? '举报这封信' : 'Report this letter'}</summary><form onSubmit={sendReport}><label>{zh ? '为什么举报？' : 'Why are you reporting this?'}<select value={reportReason} onChange={event => setReportReason(event.target.value as LetterReportReason | '')} required><option value="">{zh ? '选择一个原因' : 'Choose a reason'}</option>{REPORT_REASONS.map(reason => <option key={reason.id} value={reason.id}>{zh ? reason.zh : reason.en}</option>)}</select></label><p>{zh ? '不喜欢或不同意不属于举报理由；系统会先复核内容。' : 'Disliking or disagreeing is not a report reason. The content is reviewed first.'}</p><button type="submit" disabled={!reportReason || reporting}>{reporting ? (zh ? '正在复核' : 'Reviewing') : (zh ? '提交举报' : 'Submit report')}</button></form></details>}
