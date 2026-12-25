@@ -301,7 +301,7 @@ html[data-theme="day"] .app-header button:focus-visible {
 [data-letter-paper] { --paper: #f4ebdf; --paper-ink: #43372f; --paper-edge: #b8947a; --paper-padding: clamp(1.25rem, 5vw, 2.2rem); }
 [data-letter-paper="linen"] { --paper-lines: repeating-linear-gradient(to bottom, transparent 0 calc(2rem - 3px), #ad826647 calc(2rem - 3px) calc(2rem - 2px), transparent calc(2rem - 2px) 2rem); }
 [data-letter-paper="sage"] {
-  --paper-mark: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2082%2065%22%20fill%3D%22none%22%20stroke%3D%22%23a4755e%22%20stroke-width%3D%221.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M8%2057c30-6%2044-22%2054-47M29%2048c-13-2-18-11-18-18%2010%201%2017%207%2018%2018Zm12-9c7-10%2017-10%2024-8-6%207-15%2010-24%208Zm8-10c-9-3-13-12-11-20%208%204%2013%2012%2011%2020Zm10-12c2-8%207-13%2014-15-1%208-6%2013-14%2015Z%22%2F%3E%3C%2Fsvg%3E");
+  --paper-dots: radial-gradient(circle, #a8796155 1.1px, transparent 1.55px);
 }
 [data-letter-paper="clay"] {
   --paper-mark: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2082%2065%22%20fill%3D%22none%22%20stroke%3D%22%23a4755e%22%20stroke-width%3D%221.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%2231%22%20r%3D%2222%22%20stroke-dasharray%3D%222%203%22%2F%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%2231%22%20r%3D%2217%22%2F%3E%3Cpath%20d%3D%22M48%2038c-3-3-11-8-6-12%203-2%206%201%206%203%200-2%203-5%206-3%205%204-3%209-6%2012ZM4%2025q6-4%2012%200t12%200M4%2032q6-4%2012%200t12%200M4%2039q6-4%2012%200t12%200%22%2F%3E%3C%2Fsvg%3E");
@@ -312,7 +312,7 @@ html[data-theme="day"] .app-header button:focus-visible {
 }
 .letter-paper { min-height: 18rem; display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; padding: var(--paper-padding); border: 1px solid var(--paper-edge); border-radius: 8px; background: var(--paper) var(--paper-mark, none) var(--paper-mark-position, right 14px bottom 12px) / 70px auto no-repeat; color: var(--paper-ink); box-shadow: 0 10px 35px rgb(20 15 12 / .12); }
 .letter-paper[data-letter-paper="clay"] { padding-top: max(4.25rem, var(--paper-padding)); }
-.letter-paper[data-letter-paper="sage"], .letter-paper[data-letter-paper="dusk"] { padding-bottom: max(4rem, var(--paper-padding)); }
+.letter-paper[data-letter-paper="dusk"] { padding-bottom: max(4rem, var(--paper-padding)); }
 .letter-paper > p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; background-image: var(--paper-lines, none); font-family: Georgia, "Noto Serif SC", serif; font-size: 1rem; line-height: 2rem; }
 .letter-paper footer { font-size: .75rem; text-align: right; }
 .letter-paper-picker summary { min-height: 44px; padding: .65rem .15rem; cursor: pointer; font-size: .82rem; }
@@ -340,7 +340,16 @@ html[data-theme="day"] .app-header button:focus-visible {
 .letter-compose textarea.letter-paper-input { padding: var(--paper-padding); background: var(--paper) var(--paper-mark, none) var(--paper-mark-position, right 14px bottom 12px) / 70px auto no-repeat; color: var(--paper-ink); border-color: var(--paper-edge); border-radius: 8px; font-family: Georgia, "Noto Serif SC", serif; line-height: 2rem; }
 .letter-compose textarea.letter-paper-input[data-letter-paper="linen"] { background-image: var(--paper-lines); background-origin: content-box; background-position: left top; background-size: 100% 2rem; background-repeat: repeat-y; background-attachment: local; }
 .letter-compose textarea.letter-paper-input[data-letter-paper="clay"] { padding-top: max(4.25rem, var(--paper-padding)); }
-.letter-compose textarea.letter-paper-input[data-letter-paper="sage"], .letter-compose textarea.letter-paper-input[data-letter-paper="dusk"] { padding-bottom: max(4rem, var(--paper-padding)); }
+.letter-compose textarea.letter-paper-input[data-letter-paper="dusk"] { padding-bottom: max(4rem, var(--paper-padding)); }
+.letter-paper[data-letter-paper="sage"],
+.letter-compose textarea.letter-paper-input[data-letter-paper="sage"],
+.letter-paper-swatch[data-letter-paper="sage"] {
+  background-image: var(--paper-dots);
+  background-size: 15px 15px;
+  background-position: left top;
+  background-repeat: repeat;
+}
+.letter-paper-swatch[data-letter-paper="sage"] { background-size: 7px 7px; }
 .letter-paper-input::placeholder { color: var(--paper-ink); opacity: .72; }
 .letter-paper-input:focus-visible { outline: 2px solid var(--rose); outline-offset: 3px; }
 .letter-compose > p { font-size: .75rem; line-height: 1.7; opacity: .65; }
