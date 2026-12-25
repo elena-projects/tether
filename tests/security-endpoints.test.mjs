@@ -66,9 +66,9 @@ test('stranger letters require the private proxy and validate fixed actions', as
 test('safe stranger letters are moderated and stored without identity', async () => {
   const path = '../integrations/portfolio-api/letters.js';
   let stored, publishedCount;
-  const result = await run(path, { method: 'POST', headers: { 'x-tether-proxy': 'test-proxy', 'content-type': 'application/json' }, body: { action: 'write', emotion: 'sad', text: '你不必马上好起来。', language: 'zh' } }, async (url, options = {}) => {
+  const result = await run(path, { method: 'POST', headers: { 'x-tether-proxy': 'test-proxy', 'content-type': 'application/json' }, body: { action: 'write', emotion: 'sad', text: '你不必马上好起来。今天能给自己一点喘息的时间，就已经足够了。', language: 'zh' } }, async (url, options = {}) => {
     if (url.includes('identitytoolkit')) return json({ idToken: 'token', expiresIn: 3600 });
-    if (url.includes('generativelanguage')) return json({ candidates: [{ content: { parts: [{ text: JSON.stringify({ isSafe: true, needsSupport: false, reason: '' }) }] } }] });
+    if (url.includes('generativelanguage')) return json({ candidates: [{ content: { parts: [{ text: JSON.stringify({ isSafe: true, needsSupport: false, urgent: false, reason: '' }) }] } }] });
     if (url.includes('/kindLetters/sad.json')) { stored = JSON.parse(options.body); return json({ name: '-Oletter0000000000000' }); }
     if (url.includes('/kindLetterStats/sad/published.json') && options.method === 'PUT') { publishedCount = JSON.parse(options.body); return json(publishedCount); }
     if (url.includes('/kindLetterStats/sad/published.json')) return json(2, 200, { etag: '"2"' });
@@ -76,16 +76,16 @@ test('safe stranger letters are moderated and stored without identity', async ()
   });
   assert.equal(result.code, 200);
   assert.deepEqual(Object.keys(stored).sort(), ['text', 'timestamp']);
-  assert.equal(stored.text, '你不必马上好起来。');
+  assert.equal(stored.text, '你不必马上好起来。今天能给自己一点喘息的时间，就已经足够了。');
   assert.equal(publishedCount, 3);
 });
 
 test('a letter is rolled back when its aggregate cannot be counted', async () => {
   const path = '../integrations/portfolio-api/letters.js';
   let rolledBack = false;
-  const result = await run(path, { method: 'POST', headers: { 'x-tether-proxy': 'test-proxy', 'content-type': 'application/json' }, body: { action: 'write', emotion: 'calm', text: '愿你今天轻松一点。', language: 'zh' } }, async (url, options = {}) => {
+  const result = await run(path, { method: 'POST', headers: { 'x-tether-proxy': 'test-proxy', 'content-type': 'application/json' }, body: { action: 'write', emotion: 'calm', text: '愿你今天轻松一点。也希望你有时间做一件自己一直想做的小事。', language: 'zh' } }, async (url, options = {}) => {
     if (url.includes('identitytoolkit')) return json({ idToken: 'token', expiresIn: 3600 });
-    if (url.includes('generativelanguage')) return json({ candidates: [{ content: { parts: [{ text: JSON.stringify({ isSafe: true, needsSupport: false, reason: '' }) }] } }] });
+    if (url.includes('generativelanguage')) return json({ candidates: [{ content: { parts: [{ text: JSON.stringify({ isSafe: true, needsSupport: false, urgent: false, reason: '' }) }] } }] });
     if (url.includes('/kindLetters/calm.json')) return json({ name: '-P9AxjRCke8wyBkHHZZ7' });
     if (url.includes('/kindLetterStats/calm/published.json')) return json(0);
     if (url.includes('/kindLetters/calm/-P9AxjRCke8wyBkHHZZ7.json') && options.method === 'DELETE') { rolledBack = true; return json(null); }
@@ -98,7 +98,7 @@ test('a letter is rolled back when its aggregate cannot be counted', async () =>
 test('directed rejection without profanity fails closed and reaches safety review', async () => {
   const path = '../integrations/portfolio-api/letters.js';
   let review;
-  const result = await run(path, { method: 'POST', headers: { 'x-tether-proxy': 'test-proxy', 'content-type': 'application/json' }, body: { action: 'write', emotion: 'sad', text: '我不喜欢你', language: 'zh' } }, async (url, options = {}) => {
+  const result = await run(path, { method: 'POST', headers: { 'x-tether-proxy': 'test-proxy', 'content-type': 'application/json' }, body: { action: 'write', emotion: 'sad', text: '我不喜欢你。这是一段用来验证平台能否拦截针对收信人的拒斥的测试文字。', language: 'zh' } }, async (url, options = {}) => {
     if (url.includes('identitytoolkit')) return json({ idToken: 'token', expiresIn: 3600 });
     if (url.includes('/feedback/private-inbox.json')) { review = JSON.parse(options.body); return json({ name: '-Oreview0000000000000' }); }
     throw new Error('unexpected network');
@@ -108,3 +108,33 @@ test('directed rejection without profanity fails closed and reaches safety revie
   assert.match(review.text, /我不喜欢你/);
   assert.equal(review.tool, 'letter-review');
 });
+
+const letterRequest = body => ({ method: 'POST', headers: { 'x-tether-proxy': 'test-proxy', 'content-type': 'application/json' }, body: { emotion: 'sad', ...body } });
+
+test('short drafts stop before moderation and old short letters are skipped', async () => {
+  const path = '../integrations/portfolio-api/letters.js';
+  let calls = 0;
+  const rejected = await run(path, letterRequest({ action: 'write', text: '迷茫 ……' }), () => { calls++; });
+  assert.equal(rejected.data.error, 'too_short');
+  assert.equal(calls, 0);
+  const received = await run(path, letterRequest({ action: 'receive' }), async url => {
+    if (url.includes('identitytoolkit')) return json({ idToken: 'token' });
+    return json({ short: { text: '加油！' }, complete: { text: '你不必马上好起来。今天能给自己一点喘息的时间，就已经足够了。' } });
+  });
+  assert.equal(received.data.letter.id, 'complete');
+});
+
+for (const urgent of [false, true]) {
+  test(`support review uses the appropriate urgency (${urgent})`, async () => {
+    let review;
+    const result = await run('../integrations/portfolio-api/letters.js', letterRequest({ action: 'write', text: '这几天我觉得很难受，也不知道怎么跟家里人开口说最近发生的事情。' }), async (url, options) => {
+      if (url.includes('identitytoolkit')) return json({ idToken: 'token' });
+      if (url.includes('generativelanguage')) return json({ candidates: [{ content: { parts: [{ text: JSON.stringify({ isSafe: false, needsSupport: true, urgent }) }] } }] });
+      if (url.includes('/feedback/')) { review = JSON.parse(options.body); return json({}); }
+      throw new Error('unexpected network');
+    });
+    assert.equal(result.code, 422);
+    assert.equal(result.data.urgent, urgent);
+    assert.equal(review.flag, urgent ? 'crisis' : 'heavy');
+  });
+}

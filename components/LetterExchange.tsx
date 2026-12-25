@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowLeft, BookHeart, Check, Flag, HandHeart, Heart, Loader2, Send, X } from 'lucide-react';
 import { Language, TetherState } from '../types';
+import { countLetterCharacters, MIN_LETTER_CHARACTERS } from '../integrations/shared/letter-length.js';
 import { EMOTION_SPACES, EmotionId } from '../services/emotionSpaces';
 import { KindLetter, LetterError, LetterReportReason, receiveLetter, reportLetter, thankForLetter, writeLetter } from '../services/letters';
 
@@ -25,8 +26,10 @@ function suggestedEmotion(state: TetherState): EmotionId {
 
 function errorCopy(error: unknown, zh: boolean) {
   if (error instanceof LetterError) {
-    if (error.needsSupport) return zh ? '这封信没有公开。你现在的感受值得被认真照顾，可以先联系一个能马上帮助你的人。' : 'This letter was not published. What you are feeling deserves care; please reach someone who can help now.';
-    if (error.code === 'blocked') return zh ? '这段文字暂时不能公开。请避开攻击、个人信息、危险建议或要求对方联系你的内容。' : 'This cannot be shared publicly. Leave out attacks, personal information, dangerous advice, or requests to make contact.';
+    if (error.urgent) return zh ? '这段话没有公开。如果你现在有危险，请马上联系能到你身边的人或当地紧急服务。' : 'This was kept private. If you are in immediate danger, contact someone who can reach you or local emergency services now.';
+    if (error.needsSupport) return zh ? '这段话没有公开。听起来你正在经历一些难受的事，想找人聊聊的话，可以看看支持资源。' : 'This was kept private. It sounds like things are hard right now. Support is available if you would like to talk to someone.';
+    if (error.code === 'too_short') return zh ? '再写两三句吧，试着给收信人留下一点具体的安慰。' : 'Try writing two or three sentences with something specific and kind for the reader.';
+    if (error.code === 'blocked') return zh ? '这段文字没有公开。写信时，可以把重点放在给对方的理解或鼓励，并避开攻击、个人信息和危险建议。' : 'This was not published. Focus on offering the reader understanding or encouragement, and leave out attacks, personal information, and dangerous advice.';
     if (error.code === 'unverifiable') return zh ? '审核暂时不可用，内容没有发布，也仍保留在输入框中。' : 'Review is unavailable. Nothing was published and your draft is still here.';
     if (error.code === 'rate_limit') return zh ? '稍微等一会儿，再试一次。' : 'Please wait a moment and try again.';
   }
@@ -41,6 +44,7 @@ export default function LetterExchange({ language, state, initialMode = 'home', 
   const [loading, setLoading] = useState(false);
   const [searched, setSearched] = useState(false);
   const [draft, setDraft] = useState('');
+  const letterLength = countLetterCharacters(draft);
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState('');
@@ -65,7 +69,7 @@ export default function LetterExchange({ language, state, initialMode = 'home', 
   };
   const submitLetter = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!draft.trim() || sending) return;
+    if (letterLength < MIN_LETTER_CHARACTERS || sending) return;
     setSending(true); setError(''); setSupport(false);
     try { await writeLetter(emotion, draft.trim(), language); setDraft(''); setSent(true); }
     catch (err) { setError(errorCopy(err, zh)); setSupport(err instanceof LetterError && err.needsSupport); }
@@ -75,7 +79,7 @@ export default function LetterExchange({ language, state, initialMode = 'home', 
     if (!letter || sending || thanked) return;
     setSending(true); setError('');
     try { await thankForLetter(letter.id, letter.emotion, text, language); setThanked(true); setThanks(''); }
-    catch (err) { setError(errorCopy(err, zh)); }
+    catch (err) { setError(errorCopy(err, zh)); setSupport(err instanceof LetterError && err.needsSupport); }
     finally { setSending(false); }
   };
   const sendReport = async (event: React.FormEvent) => {
@@ -117,13 +121,13 @@ export default function LetterExchange({ language, state, initialMode = 'home', 
 
         {mode === 'write' && (sent ? <div className="letter-sent"><Check size={28} /><h3>{zh ? '这封信已经留给后来的人。' : 'Your letter is here for someone who comes later.'}</h3><p>{zh ? '它不会显示你的名字，也不会开启私聊。' : 'It carries no name and cannot start a private chat.'}</p><button type="button" className="space-primary" onClick={() => { setSent(false); setMode('home'); }}>{zh ? '完成' : 'Done'}</button></div> : <form className="letter-compose" onSubmit={submitLetter}>
           <label htmlFor="kind-letter">{zh ? '写给正在经历「' + EMOTION_SPACES[emotion].label.zh + '」的陌生人' : 'Write to someone feeling ' + EMOTION_SPACES[emotion].label.en.toLowerCase()}</label>
-          <p>{zh ? '可以写你曾希望有人对你说的话。温柔、真诚，但不要替对方下诊断或要求对方振作。' : 'Write something you once wished someone had said to you. Be warm and sincere, without diagnosing or pressuring them to feel better.'}</p>
+          <p id="kind-letter-hint">{zh ? `写给收信人两三句具体的关心。可以说「我也有过这样的感受」，再留一句你当时想听到的话。至少写 ${MIN_LETTER_CHARACTERS} 个字、字母或数字，空格和标点不计。` : `Write two or three caring sentences for the reader. You can briefly say you have felt this way too, then offer a line you would have wanted to hear. Use at least ${MIN_LETTER_CHARACTERS} letters or numbers, excluding spaces and punctuation.`}</p>
           <textarea id="kind-letter" rows={9} maxLength={480} value={draft} onChange={event => { setDraft(event.target.value); setError(''); setSupport(false); }} placeholder={zh ? '给此刻的你：\n\n你不必马上变好……' : 'To you in this moment:\n\nYou do not have to feel better right away…'} disabled={sending} />
           <div><span>{draft.length}/480</span><small>{zh ? '公开匿名 · 发送前会审核。请勿填写身份、联系方式、攻击、造谣或危险建议。触发安全检查的内容可能由管理员复核。' : 'Public and anonymous; reviewed before posting. No identity, contact details, attacks, allegations, or dangerous advice. Safety-flagged content may be reviewed by an administrator.'}</small></div>
-          <button type="submit" className="space-primary" disabled={!draft.trim() || sending}>{sending ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}{sending ? (zh ? '正在审核…' : 'Reviewing…') : (zh ? '匿名留下这封信' : 'Leave this letter anonymously')}</button>
+          <button type="submit" className="space-primary" aria-describedby="kind-letter-hint" disabled={letterLength < MIN_LETTER_CHARACTERS || sending}>{sending ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}{sending ? (zh ? '正在审核…' : 'Reviewing…') : (zh ? '匿名留下这封信' : 'Leave this letter anonymously')}</button>
         </form>)}
         {error && <p role="alert" className="space-error">{error}</p>}
-        {support && <button type="button" className="space-back" onClick={onNeedHelp}><Heart size={16} />{zh ? '找一个能马上帮忙的人' : 'Find someone who can help now'}</button>}
+        {(support || mode === 'write') && <button type="button" className="space-back" onClick={onNeedHelp}><Heart size={16} />{zh ? '如果是你想找人聊聊，看看支持资源' : 'If you need someone to talk to, find support'}</button>}
       </div>
     </section>
   </div>;

@@ -3,7 +3,7 @@ import { EmotionId } from './emotionSpaces';
 export interface KindLetter { id: string; text: string; emotion: EmotionId; timestamp: number; }
 export type LetterReportReason = 'abuse' | 'defamation' | 'privacy' | 'sexual' | 'dangerous' | 'spam' | 'other';
 export class LetterError extends Error {
-  constructor(public code: string, public needsSupport = false) { super(code); }
+  constructor(public code: string, public needsSupport = false, public urgent = false) { super(code); }
 }
 
 async function request(options: RequestInit) {
@@ -13,7 +13,7 @@ async function request(options: RequestInit) {
     const response = await fetch('/api/letters', { ...options, signal: controller.signal });
     if (response.status === 429) throw new LetterError('rate_limit');
     const data = await response.json();
-    if (!response.ok) throw new LetterError(data.error || 'unavailable', data.needsSupport === true);
+    if (!response.ok) throw new LetterError(data.error || 'unavailable', data.needsSupport === true, data.urgent === true);
     return data;
   } finally { clearTimeout(timeout); }
 }
