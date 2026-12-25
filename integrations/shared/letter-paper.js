@@ -1,8 +1,9 @@
+// Retain stored identifiers so existing letters keep a valid stationery choice.
 export const LETTER_PAPERS = [
-  { id: 'linen', zh: '暖米色', en: 'Warm linen' },
-  { id: 'sage', zh: '鼠尾草绿', en: 'Soft sage' },
-  { id: 'clay', zh: '陶土粉', en: 'Rose clay' },
-  { id: 'dusk', zh: '暮色蓝', en: 'Dusk blue' },
+  { id: 'linen', zh: '细横线', en: 'Fine lines' },
+  { id: 'sage', zh: '一枝小叶', en: 'A little sprig' },
+  { id: 'clay', zh: '邮戳角标', en: 'Postmark' },
+  { id: 'dusk', zh: '一根红线', en: 'A red thread' },
 ];
 
 export const DEFAULT_LETTER_PAPER = 'linen';

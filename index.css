@@ -298,12 +298,22 @@ html[data-theme="day"] .app-header button:focus-visible {
 .letter-empty h3 { font-family: Georgia, "Noto Serif SC", serif; font-size: 1.05rem; }
 .letter-empty p { max-width: 28rem; font-size: .72rem; line-height: 1.7; opacity: .62; }
 .letter-empty button { min-height: 42px; padding: .55rem .8rem; border: 1px solid var(--rose); border-radius: 6px; color: var(--rose); font-size: .72rem; font-weight: 700; }
-[data-letter-paper="linen"] { --paper: #f4ebdf; --paper-ink: #43372f; --paper-edge: #a47454; }
-[data-letter-paper="sage"] { --paper: #e6ede0; --paper-ink: #354438; --paper-edge: #658465; }
-[data-letter-paper="clay"] { --paper: #f2e2dc; --paper-ink: #503932; --paper-edge: #aa695b; }
-[data-letter-paper="dusk"] { --paper: #364352; --paper-ink: #edf0f5; --paper-edge: #9eacc7; }
-.letter-paper { min-height: 18rem; display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; padding: clamp(1.25rem, 5vw, 2.2rem); border: 1px solid var(--paper-edge); border-top-width: 4px; border-radius: 6px; background: var(--paper); color: var(--paper-ink); box-shadow: 0 10px 35px rgb(20 15 12 / .12); }
-.letter-paper > p { white-space: pre-wrap; overflow-wrap: anywhere; font-family: Georgia, "Noto Serif SC", serif; font-size: 1rem; line-height: 2; }
+[data-letter-paper] { --paper: #f4ebdf; --paper-ink: #43372f; --paper-edge: #b8947a; --paper-padding: clamp(1.25rem, 5vw, 2.2rem); }
+[data-letter-paper="linen"] { --paper-lines: repeating-linear-gradient(to bottom, transparent 0 calc(2rem - 3px), #ad826647 calc(2rem - 3px) calc(2rem - 2px), transparent calc(2rem - 2px) 2rem); }
+[data-letter-paper="sage"] {
+  --paper-mark: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2082%2065%22%20fill%3D%22none%22%20stroke%3D%22%23a4755e%22%20stroke-width%3D%221.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M8%2057c30-6%2044-22%2054-47M29%2048c-13-2-18-11-18-18%2010%201%2017%207%2018%2018Zm12-9c7-10%2017-10%2024-8-6%207-15%2010-24%208Zm8-10c-9-3-13-12-11-20%208%204%2013%2012%2011%2020Zm10-12c2-8%207-13%2014-15-1%208-6%2013-14%2015Z%22%2F%3E%3C%2Fsvg%3E");
+}
+[data-letter-paper="clay"] {
+  --paper-mark: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2082%2065%22%20fill%3D%22none%22%20stroke%3D%22%23a4755e%22%20stroke-width%3D%221.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%2231%22%20r%3D%2222%22%20stroke-dasharray%3D%222%203%22%2F%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%2231%22%20r%3D%2217%22%2F%3E%3Cpath%20d%3D%22M48%2038c-3-3-11-8-6-12%203-2%206%201%206%203%200-2%203-5%206-3%205%204-3%209-6%2012ZM4%2025q6-4%2012%200t12%200M4%2032q6-4%2012%200t12%200M4%2039q6-4%2012%200t12%200%22%2F%3E%3C%2Fsvg%3E");
+  --paper-mark-position: right 14px top 12px;
+}
+[data-letter-paper="dusk"] {
+  --paper-mark: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2082%2065%22%20fill%3D%22none%22%20stroke%3D%22%23ad6655%22%20stroke-width%3D%221.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%2051c18%2011%2053-6%2048-19-6-13-31%203-16%2014%2011%208%2028-2%2039-20%22%2F%3E%3Ccircle%20cx%3D%224%22%20cy%3D%2251%22%20r%3D%222%22%20fill%3D%22%23ad6655%22%2F%3E%3Ccircle%20cx%3D%2275%22%20cy%3D%2226%22%20r%3D%222%22%20fill%3D%22%23ad6655%22%2F%3E%3C%2Fsvg%3E");
+}
+.letter-paper { min-height: 18rem; display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; padding: var(--paper-padding); border: 1px solid var(--paper-edge); border-radius: 8px; background: var(--paper) var(--paper-mark, none) var(--paper-mark-position, right 14px bottom 12px) / 70px auto no-repeat; color: var(--paper-ink); box-shadow: 0 10px 35px rgb(20 15 12 / .12); }
+.letter-paper[data-letter-paper="clay"] { padding-top: max(4.25rem, var(--paper-padding)); }
+.letter-paper[data-letter-paper="sage"], .letter-paper[data-letter-paper="dusk"] { padding-bottom: max(4rem, var(--paper-padding)); }
+.letter-paper > p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; background-image: var(--paper-lines, none); font-family: Georgia, "Noto Serif SC", serif; font-size: 1rem; line-height: 2rem; }
 .letter-paper footer { font-size: .75rem; text-align: right; }
 .letter-paper-picker summary { min-height: 44px; padding: .65rem .15rem; cursor: pointer; font-size: .82rem; }
 .letter-paper-picker > p { margin-bottom: .55rem; font-size: .82rem; }
@@ -311,7 +321,8 @@ html[data-theme="day"] .app-header button:focus-visible {
 .letter-paper-picker button { display: flex; align-items: center; gap: .45rem; min-height: 44px; padding: .5rem; text-align: left; font-size: .75rem; border: 1px solid rgb(var(--tint) / .24); border-radius: 6px; }
 .letter-paper-picker button[aria-pressed="true"] { border-color: var(--rose); }
 .letter-paper-picker :focus-visible { outline: 2px solid var(--rose); outline-offset: 3px; }
-.letter-paper-swatch { flex: 0 0 1rem; height: 1.25rem; border: 1px solid var(--paper-edge); border-radius: 3px; background: var(--paper); }
+.letter-paper-swatch { flex: 0 0 1.75rem; height: 1.4rem; border: 1px solid var(--paper-edge); border-radius: 3px; background: var(--paper) var(--paper-mark, var(--paper-lines, none)) center / contain no-repeat; }
+.letter-paper-swatch[data-letter-paper="linen"] { background-image: repeating-linear-gradient(transparent 0 4px, #ad826669 4px 5px); }
 .letter-thanks { display: grid; gap: .75rem; padding: .9rem; border: 1px solid rgb(var(--tint) / .14); border-radius: 7px; }
 .letter-thanks > button, .letter-thanks label button { min-height: 42px; display: inline-flex; align-items: center; justify-content: center; gap: .45rem; padding: .55rem .75rem; border: 1px solid var(--rose); border-radius: 6px; color: var(--rose); font-size: .72rem; font-weight: 700; }
 .letter-thanks label { display: grid; gap: .45rem; }
@@ -326,7 +337,10 @@ html[data-theme="day"] .app-header button:focus-visible {
 .letter-report select { min-height: 42px; padding: .5rem; border: 1px solid rgb(var(--tint) / .2); border-radius: 5px; background: var(--bg-base); }
 .letter-report button { justify-self: start; min-height: 40px; padding: .5rem .7rem; border-radius: 5px; background: var(--rose); color: #fffaf5; font-weight: 700; }
 .letter-compose > label { font-family: Georgia, "Noto Serif SC", serif; font-size: 1.15rem; }
-.letter-compose textarea.letter-paper-input { padding: clamp(1.25rem, 5vw, 2.2rem); background: var(--paper); color: var(--paper-ink); border-color: var(--paper-edge); border-top-width: 4px; font-family: Georgia, "Noto Serif SC", serif; line-height: 2; }
+.letter-compose textarea.letter-paper-input { padding: var(--paper-padding); background: var(--paper) var(--paper-mark, none) var(--paper-mark-position, right 14px bottom 12px) / 70px auto no-repeat; color: var(--paper-ink); border-color: var(--paper-edge); border-radius: 8px; font-family: Georgia, "Noto Serif SC", serif; line-height: 2rem; }
+.letter-compose textarea.letter-paper-input[data-letter-paper="linen"] { background-image: var(--paper-lines); background-origin: content-box; background-position: left top; background-size: 100% 2rem; background-repeat: repeat-y; background-attachment: local; }
+.letter-compose textarea.letter-paper-input[data-letter-paper="clay"] { padding-top: max(4.25rem, var(--paper-padding)); }
+.letter-compose textarea.letter-paper-input[data-letter-paper="sage"], .letter-compose textarea.letter-paper-input[data-letter-paper="dusk"] { padding-bottom: max(4rem, var(--paper-padding)); }
 .letter-paper-input::placeholder { color: var(--paper-ink); opacity: .72; }
 .letter-paper-input:focus-visible { outline: 2px solid var(--rose); outline-offset: 3px; }
 .letter-compose > p { font-size: .75rem; line-height: 1.7; opacity: .65; }
