@@ -44,6 +44,7 @@
           ".write": "auth != null && auth.uid == 'OfC2v8DUfocJ6DYkJXv0JdzCKIy2' && ($emotion == 'anxious' || $emotion == 'sad' || $emotion == 'lonely' || $emotion == 'tired' || $emotion == 'numb' || $emotion == 'calm')",
           ".validate": "newData.hasChildren(['text','timestamp'])",
           "text": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 480" },
+          "paper": { ".validate": "newData.isString() && (newData.val() == 'linen' || newData.val() == 'sage' || newData.val() == 'clay' || newData.val() == 'dusk')" },
           "timestamp": { ".validate": "newData.isNumber() && newData.val() <= now + 10000" },
           "$other": { ".validate": false }
         }

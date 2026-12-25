@@ -1,5 +1,6 @@
 import { isEmotionSpace } from '../shared/emotion-spaces.js';
 import { countLetterCharacters, MIN_LETTER_CHARACTERS } from '../shared/letter-length.js';
+import { DEFAULT_LETTER_PAPER, isLetterPaper } from '../shared/letter-paper.js';
 
 const RTDB = 'https://tether-7fc38-default-rtdb.asia-southeast1.firebasedatabase.app';
 const GEMINI = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
@@ -120,6 +121,7 @@ export default async function handler(req, res) {
   const text = typeof body.text === 'string' ? body.text.trim() : '';
   if (body.action === 'write' && (text.length < 1 || text.length > 480)) return res.status(400).json({ error: 'length' });
   if (body.action === 'write' && countLetterCharacters(text) < MIN_LETTER_CHARACTERS) return res.status(400).json({ error: 'too_short' });
+  if (body.action === 'write' && body.paper !== undefined && !isLetterPaper(body.paper)) return res.status(400).json({ error: 'invalid_paper' });
   if (body.action === 'thank' && (!FIREBASE_ID.test(body.id) || text.length < 1 || text.length > 120)) return res.status(400).json({ error: 'length' });
   if (body.action === 'report' && (!FIREBASE_ID.test(body.id) || !REPORT_REASONS.has(body.reason))) return res.status(400).json({ error: 'report' });
   const language = body.language === 'en' ? 'English' : 'Simplified Chinese';
@@ -136,7 +138,7 @@ export default async function handler(req, res) {
       if (!entries.length) return res.status(200).json({ letter: null });
       const picked = entries[Math.floor(Math.random() * entries.length)];
       const id = picked[0], letter = picked[1];
-      return res.status(200).json({ letter: { id, emotion: body.emotion, text: String(letter.text || '').slice(0, 480), timestamp: Number(letter.timestamp || 0) } });
+      return res.status(200).json({ letter: { id, emotion: body.emotion, text: String(letter.text || '').slice(0, 480), timestamp: Number(letter.timestamp || 0), paper: isLetterPaper(letter.paper) ? letter.paper : DEFAULT_LETTER_PAPER } });
     }
 
     if (body.action === 'write') {
@@ -151,7 +153,7 @@ export default async function handler(req, res) {
         await sendInbox(token, 'Blocked anonymous letter · room: ' + body.emotion, text, flag);
         return res.status(422).json({ error: 'blocked', needsSupport: Boolean(verdict.needsSupport || verdict.urgent), urgent: Boolean(verdict.urgent) });
       }
-      const entry = { text, timestamp: Date.now() };
+      const entry = { text, timestamp: Date.now(), ...(body.paper === undefined ? {} : { paper: body.paper }) };
       const response = await store(lettersBase, token, '.json', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(entry) });
       if (!response.ok) throw new Error('store');
       const created = await response.json();

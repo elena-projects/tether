@@ -1,6 +1,6 @@
 import { EmotionId } from './emotionSpaces';
 
-export interface KindLetter { id: string; text: string; emotion: EmotionId; timestamp: number; }
+export interface KindLetter { id: string; text: string; emotion: EmotionId; timestamp: number; paper?: string; }
 export type LetterReportReason = 'abuse' | 'defamation' | 'privacy' | 'sexual' | 'dangerous' | 'spam' | 'other';
 export class LetterError extends Error {
   constructor(public code: string, public needsSupport = false, public urgent = false) { super(code); }
@@ -22,8 +22,8 @@ export function receiveLetter(emotion: EmotionId): Promise<{ letter: KindLetter 
   return request({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'receive', emotion }) });
 }
 
-export function writeLetter(emotion: EmotionId, text: string, language: string): Promise<{ ok: true }> {
-  return request({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'write', emotion, text, language }) });
+export function writeLetter(emotion: EmotionId, text: string, language: string, paper?: string): Promise<{ ok: true }> {
+  return request({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'write', emotion, text, language, paper }) });
 }
 
 export function thankForLetter(id: string, emotion: EmotionId, text: string, language: string): Promise<{ ok: true }> {

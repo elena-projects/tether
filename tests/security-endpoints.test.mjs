@@ -66,7 +66,7 @@ test('stranger letters require the private proxy and validate fixed actions', as
 test('safe stranger letters are moderated and stored without identity', async () => {
   const path = '../integrations/portfolio-api/letters.js';
   let stored, publishedCount;
-  const result = await run(path, { method: 'POST', headers: { 'x-tether-proxy': 'test-proxy', 'content-type': 'application/json' }, body: { action: 'write', emotion: 'sad', text: '你不必马上好起来。今天能给自己一点喘息的时间，就已经足够了。', language: 'zh' } }, async (url, options = {}) => {
+  const result = await run(path, { method: 'POST', headers: { 'x-tether-proxy': 'test-proxy', 'content-type': 'application/json' }, body: { action: 'write', emotion: 'sad', text: '你不必马上好起来。今天能给自己一点喘息的时间，就已经足够了。', language: 'zh', paper: 'sage' } }, async (url, options = {}) => {
     if (url.includes('identitytoolkit')) return json({ idToken: 'token', expiresIn: 3600 });
     if (url.includes('generativelanguage')) return json({ candidates: [{ content: { parts: [{ text: JSON.stringify({ isSafe: true, needsSupport: false, urgent: false, reason: '' }) }] } }] });
     if (url.includes('/kindLetters/sad.json')) { stored = JSON.parse(options.body); return json({ name: '-Oletter0000000000000' }); }
@@ -75,9 +75,15 @@ test('safe stranger letters are moderated and stored without identity', async ()
     throw new Error('unexpected network');
   });
   assert.equal(result.code, 200);
-  assert.deepEqual(Object.keys(stored).sort(), ['text', 'timestamp']);
+  assert.deepEqual(Object.keys(stored).sort(), ['paper', 'text', 'timestamp']);
+  assert.equal(stored.paper, 'sage');
   assert.equal(stored.text, '你不必马上好起来。今天能给自己一点喘息的时间，就已经足够了。');
   assert.equal(publishedCount, 3);
+  const received = await run(path, letterRequest({ action: 'receive' }), async url => {
+    if (url.includes('identitytoolkit')) return json({ idToken: 'token' });
+    return json({ example: stored });
+  });
+  assert.equal(received.data.letter.paper, 'sage');
 });
 
 test('a letter is rolled back when its aggregate cannot be counted', async () => {
@@ -122,6 +128,10 @@ test('short drafts stop before moderation and old short letters are skipped', as
     return json({ short: { text: '加油！' }, complete: { text: '你不必马上好起来。今天能给自己一点喘息的时间，就已经足够了。' } });
   });
   assert.equal(received.data.letter.id, 'complete');
+  assert.equal(received.data.letter.paper, 'linen');
+  const invalidPaper = await run(path, letterRequest({ action: 'write', text: received.data.letter.text, paper: 'unknown' }), () => { calls++; });
+  assert.equal(invalidPaper.data.error, 'invalid_paper');
+  assert.equal(calls, 0);
 });
 
 for (const urgent of [false, true]) {

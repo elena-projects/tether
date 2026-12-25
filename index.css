@@ -306,7 +306,8 @@ html[data-theme="day"] .app-header button:focus-visible {
 .letter-paper > p { white-space: pre-wrap; overflow-wrap: anywhere; font-family: Georgia, "Noto Serif SC", serif; font-size: 1rem; line-height: 2; }
 .letter-paper footer { font-size: .75rem; text-align: right; }
 .letter-paper-picker summary { min-height: 44px; padding: .65rem .15rem; cursor: pointer; font-size: .82rem; }
-.letter-paper-picker > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+.letter-paper-picker > p { margin-bottom: .55rem; font-size: .82rem; }
+.letter-paper-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
 .letter-paper-picker button { display: flex; align-items: center; gap: .45rem; min-height: 44px; padding: .5rem; text-align: left; font-size: .75rem; border: 1px solid rgb(var(--tint) / .24); border-radius: 6px; }
 .letter-paper-picker button[aria-pressed="true"] { border-color: var(--rose); }
 .letter-paper-picker :focus-visible { outline: 2px solid var(--rose); outline-offset: 3px; }
@@ -325,6 +326,9 @@ html[data-theme="day"] .app-header button:focus-visible {
 .letter-report select { min-height: 42px; padding: .5rem; border: 1px solid rgb(var(--tint) / .2); border-radius: 5px; background: var(--bg-base); }
 .letter-report button { justify-self: start; min-height: 40px; padding: .5rem .7rem; border-radius: 5px; background: var(--rose); color: #fffaf5; font-weight: 700; }
 .letter-compose > label { font-family: Georgia, "Noto Serif SC", serif; font-size: 1.15rem; }
+.letter-compose textarea.letter-paper-input { padding: clamp(1.25rem, 5vw, 2.2rem); background: var(--paper); color: var(--paper-ink); border-color: var(--paper-edge); border-top-width: 4px; font-family: Georgia, "Noto Serif SC", serif; line-height: 2; }
+.letter-paper-input::placeholder { color: var(--paper-ink); opacity: .72; }
+.letter-paper-input:focus-visible { outline: 2px solid var(--rose); outline-offset: 3px; }
 .letter-compose > p { font-size: .75rem; line-height: 1.7; opacity: .65; }
 .letter-compose > div { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: .8rem; font-size: .68rem; }
 .letter-compose > div small { line-height: 1.6; opacity: .58; }
